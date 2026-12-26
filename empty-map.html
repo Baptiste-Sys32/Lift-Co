@@ -116,14 +116,14 @@
 <script src="./src/resort/shuttle.js?v=village-polish-2"></script>
 <script src="./src/resort/village-tools.js?v=6.0.0"></script>
 <script src="./src/resort/operations.js?v=4.3.0"></script>
-<script src="./src/resort/guest-model.js?v=5.1.0"></script>
-<script src="./src/resort/guest-boots.js?v=4.3.7"></script>
-<script src="./src/resort/ski-motion.js?v=5.1.0"></script>
-<script src="./src/resort/guest-animation.js?v=5.1.0"></script>
+<script src="./assets/generated/guest-pack.js?v=5.2.0"></script>
+<script src="./src/resort/guest-model.js?v=5.2.0"></script>
+<script src="./src/resort/ski-motion.js?v=5.2.0"></script>
+<script src="./src/resort/guest-animation.js?v=5.2.0"></script>
 <script src="./src/resort/guest-walking.js?v=4.3.4"></script>
 <script src="./src/resort/guest-crowd.js?v=5.1.0"></script>
 <script src="./src/resort/guest-queue.js?v=5.1.0"></script>
-<script src="./src/resort/guest-network.js?v=5.1.0"></script>
+<script src="./src/resort/guest-network.js?v=5.2.0"></script>
 <script src="./src/resort/resort-tools.js?v=6.0.2"></script>
 <script type="module">
 import * as THREE from 'three';
@@ -1329,56 +1329,12 @@ function updateCabinSway(c,acceleration,dt){
 }
 
 // ---------- skiers ----------
-const JACKETS = [0xe63946, 0x2a9d8f, 0xe9c46a, 0x7b2ff7, 0xff8fab, 0x48cae4, 0xf3722c, 0x90be6d];
 const skiers = [];
 let served = Number(savedResort?.served)||0;
 let nextTicket=0;
 function makeSkier() {
-  const g = new THREE.Group();
-  const jacket = JACKETS[(Math.random() * JACKETS.length) | 0];
-  const legs = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.75, 0.42),
-    new THREE.MeshStandardMaterial({ color: 0x23262e, roughness: 0.9 }));
-  legs.position.y = 0.55; legs.castShadow = true; g.add(legs);
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.3, 0.5, 4, 8),
-    new THREE.MeshStandardMaterial({ color: jacket, roughness: 0.8 }));
-  torso.position.y = 1.25; torso.castShadow = true; g.add(torso);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8),
-    new THREE.MeshStandardMaterial({ color: 0xf1c9a5, roughness: 0.7 }));
-  head.position.y = 1.95; head.castShadow = true; g.add(head);
-  const helm = new THREE.Mesh(new THREE.SphereGeometry(0.25, 10, 8, 0, Math.PI * 2, 0, 1.25),
-    new THREE.MeshStandardMaterial({ color: jacket, roughness: 0.5 }));
-  helm.position.y = 1.98; g.add(helm);
-  const skiM = new THREE.MeshStandardMaterial({ color: 0xd90429, roughness: 0.4 });
-  const skiG = new THREE.BoxGeometry(0.14, 0.06, 1.9);
-  const skis = new THREE.Group();
-  for (const sx of [-0.16, 0.16]) {
-    const ski = new THREE.Mesh(skiG, skiM); ski.position.x = sx; ski.castShadow = true; skis.add(ski);
-  }
-  skis.position.y = 0.08; g.add(skis);
-  const arms=[];
-  const sleeveM=new THREE.MeshStandardMaterial({color:jacket,roughness:.8});
-  const gloveM=new THREE.MeshStandardMaterial({color:0x242b30,roughness:.85});
-  for(const side of [-1,1]){
-    const arm=new THREE.Group();arm.position.set(side*.34,1.5,0);
-    const sleeve=new THREE.Mesh(new THREE.CapsuleGeometry(.075,.2,3,6),sleeveM);sleeve.position.y=-.15;arm.add(sleeve);
-    const elbow=new THREE.Group();elbow.position.y=-.31;arm.add(elbow);
-    const forearm=new THREE.Mesh(new THREE.CapsuleGeometry(.07,.18,3,6),sleeveM);forearm.position.y=-.14;elbow.add(forearm);
-    const hand=new THREE.Mesh(new THREE.SphereGeometry(.09,7,6),gloveM);hand.position.y=-.3;elbow.add(hand);
-    g.add(arm);arms.push({arm,elbow,side});
-  }
-  const upperBody=new THREE.Group();upperBody.position.y=.95;
-  for(const part of [torso,head,helm,...arms.map(a=>a.arm)]){part.position.y-=.95;upperBody.add(part);}
-  g.add(upperBody);
-  const seatedLegs=new THREE.Group(),pants=legs.material,bootGeometry=window.LiftCoGuestBoots.geometry(THREE),bootMaterial=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.63});
-  for(const side of [-1,1]){
-   const thigh=new THREE.Mesh(new THREE.BoxGeometry(.17,.17,.54),pants);thigh.position.set(side*.12,.91,.24);thigh.castShadow=true;seatedLegs.add(thigh);
-   const shin=new THREE.Mesh(new THREE.BoxGeometry(.16,.56,.17),pants);shin.position.set(side*.12,.57,.49);shin.castShadow=true;seatedLegs.add(shin);
-   const boot=new THREE.Mesh(bootGeometry,bootMaterial);boot.position.set(side*.12,.19,.56);seatedLegs.add(boot);
-  }
-  seatedLegs.visible=false;g.add(seatedLegs);
-  scene.add(g);
-  const skier={ g, legs, seatedLegs, bootGeometry, bootMaterial, torso, head, skis, upperBody, arms, state: 'arrive', t: Math.random() * 10, qi: -1, chair: -1, seat: -1, u: 0, x: 0, z: 0, speed: 6 + Math.random() * 2.5, wob: Math.random() * 10, liftIndex: lifts.length?skiers.length % lifts.length:0, ticket: nextTicket++, route: null, distance: 0 };
-  window.LiftCoSkiMotion.attachRig(THREE,skier);window.LiftCoGuestModel.dress(THREE,skier,{helmet:helm});return skier;
+  const skier={ ...window.LiftCoGuestModel.build(THREE), state: 'arrive', t: Math.random() * 10, qi: -1, chair: -1, seat: -1, u: 0, x: 0, z: 0, speed: 6 + Math.random() * 2.5, wob: Math.random() * 10, liftIndex: lifts.length?skiers.length % lifts.length:0, ticket: nextTicket++, route: null, distance: 0 };
+  scene.add(skier.g);window.LiftCoGuestModel.dress(THREE,skier);return skier;
 }
 function spawnSkier() {
   if(!lifts.length||resortDocument.buildings.length||skiers.length>=120)return;
@@ -1411,7 +1367,7 @@ function boardingDeck(def,x,z){
 function skierSurfaceY(x,z){
   let ground=terrainY(x,z);
   for(const lift of lifts){if(lift.platformY){const level=lift.platformY(x,z);if(level!==null)ground=THREE.MathUtils.lerp(ground,level,boardingDeck(lift.def,x,z));continue;}const STATION=stationSettings(lift.def),f=liftFrame(lift.def),dx=x-f.x,dz=z-f.z,lx=Math.cos(f.angle)*dx-Math.sin(f.angle)*dz,lz=Math.sin(f.angle)*dx+Math.cos(f.angle)*dz;
-    for(const end of [-1,1]){const out=end*(lz-end*f.length/2),edge=(1-smoothstep(7.4,8,Math.abs(lx)))*(lift.LIFT.fixedGrip?smoothstep(4.3,4.6,Math.abs(lx)):smoothstep(3.6,4.3,Math.abs(lx)))*(1-smoothstep(STATION.straight-3,STATION.straight+2,out))*smoothstep(-7,3,out),level=(end===1?lift.LIFT.base.y:lift.LIFT.top.y)-5+(lift.LIFT.fixedGrip?.44:.52);ground=THREE.MathUtils.lerp(ground,level,edge);}
+    for(const end of [-1,1]){const out=end*(lz-end*f.length/2),edge=(1-smoothstep(7.4,8,Math.abs(lx)))*(lift.LIFT.fixedGrip?smoothstep(4.3,4.6,Math.abs(lx)):smoothstep(3.6,4.3,Math.abs(lx)))*(lift.LIFT.fixedGrip?(1-smoothstep(STATION.straight+.6,STATION.straight+1.6,out))*smoothstep(-4.2,-2.2,out):(1-smoothstep(STATION.straight-3,STATION.straight+2,out))*Math.max(smoothstep(-7,3,out),smoothstep(-.9,.1,out))),level=(end===1?lift.LIFT.base.y:lift.LIFT.top.y)-5+(lift.LIFT.fixedGrip?.44:.52);ground=THREE.MathUtils.lerp(ground,level,edge);}
   }
   return ground;
 }
@@ -1428,10 +1384,9 @@ function releaseSeat(s,lift) {
 }
 function joinQueue(s){s.ticket=nextTicket++;s.state='queue';s.t=0;}
 function updateSkierEquipment(s){
-  const currentLift=lifts[s.liftIndex],chairlift=!!currentLift?.LIFT.isChair,pushing=s.state==='skiPush',seated=chairlift||s.seatedCabin,takingOff=s.state==='takeOff',puttingOn=s.state==='putOn';
+  const currentLift=lifts[s.liftIndex],chairlift=!!currentLift?.LIFT.isChair,seated=chairlift||s.seatedCabin,takingOff=s.state==='takeOff',puttingOn=s.state==='putOn';
   const sitting=seated?(s.state==='ride'?1:s.state==='board'?smoothstep(0,.65,s.t):s.state==='unload'?1-smoothstep(0,.85,s.t):0):0;
-  s.seatPoseAmount=sitting;s.seatedLegs.position.y=(s.seatVisualLift||0)*sitting;
-  s.seatedLegs.visible=sitting>.05;s.legs.visible=sitting<.5;
+  s.seatPoseAmount=sitting;s.seatHeight=1.135;
   let carried=['queue','load','board','ride','unload','exitWalk','apres','transfer','networkWalk','networkExit','networkIdle','playerWalk'].includes(s.state)?1:0;
   if(takingOff)carried=smoothstep(.22,.85,s.t/1.15);
   if(puttingOn)carried=1-smoothstep(.2,.85,s.t/1.15);
@@ -1441,18 +1396,9 @@ function updateSkierEquipment(s){
   s.carryEase=carried;
   s.equipmentCarried=carried;
   s.skis.visible=chairlift||currentLift?.LIFT.funitel||s.state!=='ride'&&!(s.state==='board'&&s.t>=.32)&&!(s.state==='unload'&&s.t<.3);
-  // The same pair moves from the boots into the right hand, held together upright.
+  // The same pair moves from the boots into the right hand (see guest-model.js).
   // In a line they stand upright beside the body; on a longer walk they rest on the shoulder.
-  const shoulder=s.shoulderEase=Math.max(0,Math.min(1,(s.shoulderEase||0)+(s.state==='networkWalk'&&s.edge?.route&&s.walking&&carried>.9?1:-1)*(s.simDt||0)/.7)),bear=(a,b)=>THREE.MathUtils.lerp(a,b,shoulder);
-  s.skis.position.set(bear(.345,.235)*carried,.08+bear(.86,1.475)*carried,bear(.20,.03)*carried);
-  s.skis.rotation.set(bear(-Math.PI/2,.40)*carried,bear(0,-.10)*carried,bear(Math.PI-.05,0)*carried);if(sitting>0){s.skis.position.y=THREE.MathUtils.lerp(.08,.08+(s.seatVisualLift||0),sitting);s.skis.position.z=THREE.MathUtils.lerp(0,.58,sitting);}
-  s.skis.children.forEach((ski,i)=>ski.position.set((i?1:-1)*THREE.MathUtils.lerp(THREE.MathUtils.lerp(.135,.12,sitting),.036,carried),0,0));
-  s.upperBody.rotation.x=pushing?.12:(takingOff||puttingOn) ? .48*Math.sin(Math.PI*Math.min(1,s.t/1.15)) : 0;
-  for(const {arm,elbow,side} of s.arms){
-    const hold=side>0&&s.skis.visible?carried:0;
-    arm.rotation.set(pushing?-.25+Math.sin(s.t*3.8)*.18:s.walking?Math.sin(s.t*8+side)*.12*(1-hold):0,0,-side*.1+hold*.45);
-    elbow.rotation.x=THREE.MathUtils.lerp(-.2-hold*.9,-.9,sitting);
-  }
+  s.shoulderEase=Math.max(0,Math.min(1,(s.shoulderEase||0)+(s.state==='networkWalk'&&s.edge?.route&&s.walking&&carried>.9?1:-1)*(s.simDt||0)/.7));
 }
 function updateSkier(s,dt){
   s.t+=dt;s.walking=false;

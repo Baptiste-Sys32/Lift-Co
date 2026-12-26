@@ -109,7 +109,7 @@ window.LiftCoGuestNetwork=function(ctx){
   updateSkierEquipment(s);
  }
  function busGuest(s,dt){const e=s.edge,bus=ctx.shuttle.buses.get(e.shuttleId);if(!bus){reset(s);return;}
-  s.equipmentCarried=1;s.skis.visible=false;s.legs.visible=true;s.seatedLegs.visible=false;size(s);s.g.rotation.x=s.g.rotation.z=0;
+  s.equipmentCarried=1;s.skis.visible=false;s.seatPoseAmount=0;size(s);s.g.rotation.x=s.g.rotation.z=0;
   if(s.state==='busQueue'){
    if(bus.definition.open===false){s.plan=[];s.edge=null;s.state='networkIdle';return;}
    const line=skiers.filter(o=>o.state==='busQueue'&&o.edge?.shuttleId===e.shuttleId&&o.edge.from===e.from).sort((a,b)=>a.ticket-b.ticket),i=line.indexOf(s),p=network.nodes.get(e.from+':ped')||network.nodes.get(e.from),target=new T.Vector3(p.x+(i%3)*.8,ctx.terrainY(p.x,p.z),p.z+Math.floor(i/3)*.9),arrived=walkTo(s,target,dt);
@@ -117,7 +117,7 @@ window.LiftCoGuestNetwork=function(ctx){
   }else if(s.state==='busBoard'){
    const door=bus.model.root.localToWorld(new T.Vector3(1.5,.2,2.7));if(s.edgeStage===0){if(walkTo(s,door,dt,2.8)){s.edgeStage=1;s.t=0;s.boardFrom=s.g.position.clone();}}else{const target=ctx.shuttle.seatPoint(bus,s.busSeat),u=Math.min(1,s.t/.8);s.g.position.copy(s.boardFrom).lerp(target,u);if(u>=1){s.state='busRide';s.t=0;}}
   }else if(s.state==='busRide'){
-   s.g.position.copy(ctx.shuttle.seatPoint(bus,s.busSeat));s.g.rotation.y=bus.model.root.rotation.y;s.legs.visible=false;s.seatedLegs.visible=true;if(bus.at===e.to&&ctx.shuttle.ready(bus)){s.state='busUnload';s.t=0;s.unloadFrom=s.g.position.clone();}
+   s.g.position.copy(ctx.shuttle.seatPoint(bus,s.busSeat));s.g.rotation.y=bus.model.root.rotation.y;s.seatPoseAmount=1;s.seatHeight=.965;if(bus.at===e.to&&ctx.shuttle.ready(bus)){s.state='busUnload';s.t=0;s.unloadFrom=s.g.position.clone();}
   }else if(s.state==='busUnload'){
    const p=network.nodes.get(e.to),target=new T.Vector3(p.x,ctx.terrainY(p.x,p.z),p.z),u=Math.min(1,s.t/.8);s.g.position.copy(s.unloadFrom).lerp(target,u);if(u>=1){s.x=target.x;s.z=target.z;ctx.shuttle.release(s);complete(s);}
   }

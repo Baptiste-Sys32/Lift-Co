@@ -8,7 +8,7 @@ The ski line follows the piste corridor with a lateral offset. Width limits leav
 
 Speed responds to the gradient, turn curvature and the approach to the finish, with bounded acceleration and braking. Progress accounts for the longer three-dimensional carving line. A fixed maximum integration step keeps normal and accelerated simulation speeds consistent. Station approaches stay slow, centred and on skis, using the boarding surface where available. Only completed downhill edges increment runs served.
 
-Nearby skiers have articulated thighs, shins and boots, bent knees, speed-dependent crouch, counter-rotation and arm/pole movement. The skis have upturned tips. Beyond 150 m, a simpler leg silhouette replaces the articulated detail and poles are hidden. Lifts and buses still use their existing seated/carrying equipment poses. Resetting or completing a ski edge clears the downhill pose so it does not leak into boarding or walking.
+Skiers have bent knees, speed-dependent crouch, skis on edge through turns, counter-rotation and arm/pole movement. Distant guests use a lighter version of the same figure without poles (see [guest figure](guest-crowd.md)). Resetting or completing a ski edge clears the downhill pose so it does not leak into boarding or walking.
 
 Tracks now follow each guest's actual curved line, with short continuous segments even at accelerated simulation speeds. Stronger turns emit a small snow plume from a single pool of 256 low-detail instances. Particles expire, freeze while paused and do not alter the terrain or network. This milestone does not introduce skier collisions, crashes, jumping or full downhill rigid-body physics.
 

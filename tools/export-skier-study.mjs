@@ -9,7 +9,7 @@ const temporary=fs.mkdtempSync(path.join(os.tmpdir(),'liftco-skier-study-'));
 try{
  fs.copyFileSync(path.join(root,'assets/vendor/three/three.module.js'),path.join(temporary,'three.mjs'));
  const T=await import(pathToFileURL(path.join(temporary,'three.mjs')));globalThis.window=globalThis;
- for(const file of ['src/resort/guest-boots.js','src/resort/ski-motion.js','src/resort/guest-animation.js','designs/data/skier-before-model.js','src/resort/guest-model.js','designs/data/skier-rig.js','designs/data/skier-poses.js'])vm.runInThisContext(fs.readFileSync(path.join(root,file),'utf8'),{filename:file});
+ for(const file of ['designs/data/study-guest-boots.js','designs/data/study-ski-motion.js','designs/data/study-guest-animation.js','designs/data/skier-before-model.js','designs/data/study-guest-model.js','designs/data/skier-rig.js','designs/data/skier-poses.js'])vm.runInThisContext(fs.readFileSync(path.join(root,file),'utf8'),{filename:file});
  const camera=new T.PerspectiveCamera();camera.position.set(0,1.3,5.7);
  const result={note:'Offline geometry study only; not a WebGL/game screenshot',models:{}};
  const styles=window.LiftCoGuestModel.styles;

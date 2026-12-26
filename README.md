@@ -136,7 +136,7 @@ Next: [V5 guest activity implementation plan](docs/v5-implementation-plan.md).
 
 [Settings and interface scale](docs/interface-settings.md): Interface and Graphics categories with browser-local UI sizing.
 
-Guest movement uses articulated walking steps, skate pushes and braking poses. See [guest animation](docs/guest-animation.md) for behavior and verification limits.
+Guest movement uses articulated walking steps, skate pushes and braking poses. See [guests](docs/guest-crowd.md) for queues, movement and the figure.
 
 Click a guest in the local sandbox to explore on foot or skis, board a lift directly, or join its queue. See [guest possession](docs/guest-possession.md) for controls and current limits.
 
