@@ -113,12 +113,14 @@
 <script src="./src/resort/shuttle.js?v=village-polish-2"></script>
 <script src="./src/resort/village-tools.js?v=4.2.3"></script>
 <script src="./src/resort/operations.js?v=4.3.0"></script>
-<script src="./src/resort/guest-model.js?v=5.0.6"></script>
+<script src="./src/resort/guest-model.js?v=5.1.0"></script>
 <script src="./src/resort/guest-boots.js?v=4.3.7"></script>
-<script src="./src/resort/ski-motion.js?v=5.0.4"></script>
-<script src="./src/resort/guest-animation.js?v=5.0.4"></script>
+<script src="./src/resort/ski-motion.js?v=5.1.0"></script>
+<script src="./src/resort/guest-animation.js?v=5.1.0"></script>
 <script src="./src/resort/guest-walking.js?v=4.3.4"></script>
-<script src="./src/resort/guest-network.js?v=4.3.8"></script>
+<script src="./src/resort/guest-crowd.js?v=5.1.0"></script>
+<script src="./src/resort/guest-queue.js?v=5.1.0"></script>
+<script src="./src/resort/guest-network.js?v=5.1.0"></script>
 <script src="./src/resort/resort-tools.js?v=4.3.2"></script>
 <script type="module">
 import * as THREE from 'three';
@@ -1380,11 +1382,18 @@ function cabinInterior(chair, seat, out) {
   return out;
 }
 const seatWorld = cabinInterior;
+// The built part of a station deck. Beyond it guests stand on the snow, not on air.
+function boardingDeck(def,x,z){
+  const align=window.LiftCoNextAlignment;if(!align.isNext(def)||def.stationStyle==='princesse')return 1;
+  const path=align.make(def),fixed=def.type==='chair-alps5',lateral=Math.abs(path.project(x,z).lateral),across=smoothstep(fixed?4.2:4.95,fixed?4.5:5.2,lateral)*(1-smoothstep(fixed?7.5:7.2,fixed?7.9:7.6,lateral));
+  let along=0;for(const f of align.stationFrames(def)){if(f.end==='mid'){const q=path.project(x,z);if(q.distance>path.midStart-4&&q.distance<path.midEnd+4)along=1;continue;}const out=Math.sin(f.yaw)*(x-f.x)+Math.cos(f.yaw)*(z-f.z),end=fixed?13:26;along=Math.max(along,smoothstep(-3,0,out)*(1-smoothstep(end,end+2.5,out)));}
+  return across*along;
+}
 // Skiers follow the deck surface inside each terminal and the snow outside it.
 function skierSurfaceY(x,z){
   let ground=terrainY(x,z);
-  for(const lift of lifts){if(lift.platformY){const level=lift.platformY(x,z);if(level!==null)ground=level;continue;}const STATION=stationSettings(lift.def),f=liftFrame(lift.def),dx=x-f.x,dz=z-f.z,lx=Math.cos(f.angle)*dx-Math.sin(f.angle)*dz,lz=Math.sin(f.angle)*dx+Math.cos(f.angle)*dz;
-    for(const end of [-1,1]){const out=end*(lz-end*f.length/2),edge=(1-smoothstep(7.4,8,Math.abs(lx)))*smoothstep(3.6,4.3,Math.abs(lx))*(1-smoothstep(STATION.straight-3,STATION.straight+2,out))*smoothstep(-7,3,out),level=(end===1?lift.LIFT.base.y:lift.LIFT.top.y)-5+(lift.LIFT.fixedGrip?0:.52);ground=THREE.MathUtils.lerp(ground,level,edge);}
+  for(const lift of lifts){if(lift.platformY){const level=lift.platformY(x,z);if(level!==null)ground=THREE.MathUtils.lerp(ground,level,boardingDeck(lift.def,x,z));continue;}const STATION=stationSettings(lift.def),f=liftFrame(lift.def),dx=x-f.x,dz=z-f.z,lx=Math.cos(f.angle)*dx-Math.sin(f.angle)*dz,lz=Math.sin(f.angle)*dx+Math.cos(f.angle)*dz;
+    for(const end of [-1,1]){const out=end*(lz-end*f.length/2),edge=(1-smoothstep(7.4,8,Math.abs(lx)))*(lift.LIFT.fixedGrip?smoothstep(4.3,4.6,Math.abs(lx)):smoothstep(3.6,4.3,Math.abs(lx)))*(1-smoothstep(STATION.straight-3,STATION.straight+2,out))*smoothstep(-7,3,out),level=(end===1?lift.LIFT.base.y:lift.LIFT.top.y)-5+(lift.LIFT.fixedGrip?.44:.52);ground=THREE.MathUtils.lerp(ground,level,edge);}
   }
   return ground;
 }
@@ -1408,13 +1417,18 @@ function updateSkierEquipment(s){
   let carried=['queue','load','board','ride','unload','exitWalk','apres','transfer','networkWalk','networkExit','networkIdle','playerWalk'].includes(s.state)?1:0;
   if(takingOff)carried=smoothstep(.22,.85,s.t/1.15);
   if(puttingOn)carried=1-smoothstep(.2,.85,s.t/1.15);
-  if(chairlift&&!takingOff&&s.state!=='apres')carried=0;
+  if(chairlift&&!takingOff&&s.state!=='apres'&&!(s.state==='networkWalk'&&s.edge?.route))carried=0;
+  // Skis move between feet and shoulder over a moment, never in one frame.
+  if(!takingOff&&!puttingOn){const from=s.carryEase??carried,step=(s.simDt||0)/.8;carried=from+Math.max(-step,Math.min(step,carried-from));}
+  s.carryEase=carried;
   s.equipmentCarried=carried;
   s.skis.visible=chairlift||currentLift?.LIFT.funitel||s.state!=='ride'&&!(s.state==='board'&&s.t>=.32)&&!(s.state==='unload'&&s.t<.3);
   // The same pair moves from the boots into the right hand, held together upright.
-  s.skis.position.set(.53*carried,.08+1.07*carried,.16*carried);
-  s.skis.rotation.set(-Math.PI/2*carried,0,-.1*carried);if(sitting>0){s.skis.position.y=THREE.MathUtils.lerp(.08,.08+(s.seatVisualLift||0),sitting);s.skis.position.z=THREE.MathUtils.lerp(0,.58,sitting);}
-  s.skis.children.forEach((ski,i)=>ski.position.set((i?1:-1)*THREE.MathUtils.lerp(THREE.MathUtils.lerp(.16,.12,sitting),.045,carried),0,0));
+  // In a line they stand upright beside the body; on a longer walk they rest on the shoulder.
+  const shoulder=s.shoulderEase=Math.max(0,Math.min(1,(s.shoulderEase||0)+(s.state==='networkWalk'&&s.edge?.route&&s.walking&&carried>.9?1:-1)*(s.simDt||0)/.7)),bear=(a,b)=>THREE.MathUtils.lerp(a,b,shoulder);
+  s.skis.position.set(bear(.345,.235)*carried,.08+bear(.86,1.475)*carried,bear(.20,.03)*carried);
+  s.skis.rotation.set(bear(-Math.PI/2,.40)*carried,bear(0,-.10)*carried,bear(Math.PI-.05,0)*carried);if(sitting>0){s.skis.position.y=THREE.MathUtils.lerp(.08,.08+(s.seatVisualLift||0),sitting);s.skis.position.z=THREE.MathUtils.lerp(0,.58,sitting);}
+  s.skis.children.forEach((ski,i)=>ski.position.set((i?1:-1)*THREE.MathUtils.lerp(THREE.MathUtils.lerp(.135,.12,sitting),.036,carried),0,0));
   s.upperBody.rotation.x=pushing?.12:(takingOff||puttingOn) ? .48*Math.sin(Math.PI*Math.min(1,s.t/1.15)) : 0;
   for(const {arm,elbow,side} of s.arms){
     const hold=side>0&&s.skis.visible?carried:0;

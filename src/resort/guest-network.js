@@ -1,44 +1,47 @@
 /* Guests only cross the mountain through confirmed network edges. */
 window.LiftCoGuestNetwork=function(ctx){
- const {THREE:T,lifts,skiers,network,walkTo,cabinInterior,updateSkierEquipment,routePoint,servedRun}=ctx;
- const a=new T.Vector3(),b=new T.Vector3(),motion=window.LiftCoSkiMotion.create(ctx);
- let revision=0,fillClock=0;
+ const {THREE:T,lifts,skiers,network,walkTo,updateSkierEquipment,routePoint,servedRun}=ctx;
+ const a=new T.Vector3(),b=new T.Vector3(),motion=window.LiftCoSkiMotion.create(ctx),crowd=window.LiftCoGuestCrowd.create(ctx),queues=window.LiftCoGuestQueue.create(ctx,crowd);
+ let revision=0,fillClock=0,clock=0;const mix=(a,b,t)=>a+(b-a)*t;
+ // Seat anchors were fitted to a 3/4-size guest. Keep hips on the seat at the new size.
+ const RIDE=.92,size=(s,k=1)=>s.g.scale.setScalar(k*(s.heightScale||1)),cabinInterior=(c,i,out,s)=>{ctx.cabinInterior(c,i,out);if(s&&(c.isChair||c.seatedCabin))out.y-=.95*(RIDE*(s.heightScale||1)-.75);return out;};
  const home=s=>s.homeBuilding&&ctx.doc.buildings.some(b=>b.id===s.homeBuilding)?s.homeBuilding+':home':network.entrance;
- function retire(s){for(const l of lifts)for(const c of l.cabins)for(let i=0;i<c.riders.length;i++)if(c.riders[i]===s)c.riders[i]=null;ctx.shuttle.release(s);s.retired=true;s.g.visible=false;}
- function populate(dt){if(dt<=0)return;for(let i=skiers.length-1;i>=0;i--)if(skiers[i].retired){const s=skiers[i];s.g.removeFromParent();const geometries=new Set(),materials=new Set();s.g.traverse(o=>{if(o.geometry)geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:o.material?[o.material]:[])materials.add(m);});for(const g of geometries)g.dispose();for(const m of materials)m.dispose();skiers.splice(i,1);}
+ function retire(s){queues.leave(s);for(const l of lifts)for(const c of l.cabins)for(let i=0;i<c.riders.length;i++)if(c.riders[i]===s)c.riders[i]=null;ctx.shuttle.release(s);s.retired=true;s.g.visible=false;}
+ function populate(dt){if(dt<=0)return;clock+=dt;queues.tick(dt);crowd.begin();for(let i=skiers.length-1;i>=0;i--)if(skiers[i].retired){const s=skiers[i];s.g.removeFromParent();const geometries=new Set(),materials=new Set();s.g.traverse(o=>{if(o.geometry)geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:o.material?[o.material]:[])materials.add(m);});for(const g of geometries)g.dispose();for(const m of materials)m.dispose();skiers.splice(i,1);}
   fillClock=Math.min(1,fillClock+dt);if(fillClock<1||skiers.length>=120)return;const homes=ctx.doc.buildings.map(b=>({b,count:skiers.filter(s=>s.homeBuilding===b.id).length,beds:window.LiftCoVillage.spec(b).beds})).filter(x=>x.count<x.beds).sort((a,b)=>a.count/a.beds-b.count/b.beds);if(!homes.length)return;fillClock=0;const s=ctx.makeSkier();s.homeBuilding=homes[0].b.id;skiers.push(s);reset(s);
  }
  function infrastructureChanged(before){let affected=0,retired=0;const returned=[];const transport=window.LiftCoRoads.signature(before)!==window.LiftCoRoads.signature(ctx.doc),buildingGeometry=b=>b?[b.x,b.z,b.yaw,b.floor,b.type]:null;for(const s of skiers){const deletedHome=s.homeBuilding&&!ctx.doc.buildings.some(b=>b.id===s.homeBuilding),movedHome=s.homeBuilding&&before.buildings.some(b=>b.id===s.homeBuilding&&JSON.stringify(buildingGeometry(b))!==JSON.stringify(buildingGeometry(ctx.doc.buildings.find(n=>n.id===b.id))));if(deletedHome){s.homeBuilding=null;if(!ctx.doc.lifts.some(l=>(window.LiftCoNextAlignment?.ends(l)||['base','top']).some(end=>l.id+':'+end===ctx.doc.entranceStation))){retire(s);affected++;retired++;continue;}}if(deletedHome||movedHome||transport&&(s.edge?.kind==='bus'||s.plan?.some(e=>e.kind==='bus'))){reset(s);returned.push(s);affected++;}}if(affected)ctx.notice(affected+' guests relocated or removed after infrastructure changes.');return {returned,count:affected,retired};}
  function entrance(){return network.nodes.get(network.entrance);}
  function reset(s,notify=false){
-  motion.clear(s);s.stationWalk=null;s.exitNode=null;s.unloadCarrier=null;
+  motion.clear(s);queues.leave(s);crowd.forget(s);s.stationWalk=null;s.exitNode=null;s.unloadCarrier=null;s.loadSpot=null;
   ctx.shuttle.release(s);
   for(const l of lifts)for(const c of l.cabins)for(let i=0;i<c.riders.length;i++)if(c.riders[i]===s)c.riders[i]=null;
-  s.ability??=Math.floor(Math.random()*4);s.recent??=[];s.networkNode=home(s);s.away=false;s.hasOuting=false;s.plan=[];s.edge=null;s.edgeStage=0;s.state='networkIdle';s.t=0;s.chair=-1;s.seat=-1;s.g.scale.setScalar(1);s.g.rotation.set(0,0,0);
+  s.ability??=Math.floor(Math.random()*4);s.recent??=[];s.networkNode=home(s);s.away=false;s.hasOuting=false;s.plan=[];s.edge=null;s.edgeStage=0;s.state='networkIdle';s.t=0;s.chair=-1;s.seat=-1;size(s);s.g.rotation.set(0,0,0);
   const p=network.nodes.get(home(s));if(p){s.x=p.x;s.z=p.z;s.g.position.set(p.x,(ctx.skierSurfaceY?ctx.skierSurfaceY(p.x,p.z):ctx.terrainY(p.x,p.z)),p.z);}s.g.visible=!!p;s.networkRevision=revision;
  }
- function changed(removedIds=[]){revision++;let affected=0;for(const s of skiers){if(removedIds.some(id=>s.edge?.liftId===id||(s.edge?.route?.id===id||s.edge?.route?.pisteId===id)||s.networkNode?.startsWith(id+':'))){reset(s);affected++;}else if(!s.edge){s.plan=[];s.networkRevision=revision;}else if(s.edge.kind==='walk'){const route=network.routes.find(r=>r.id===s.edge.route?.id);if(route)s.edge.route=route;}}if(affected)ctx.notice(affected+' guests returned home or to the resort entrance after construction.');}
+ function changed(removedIds=[]){revision++;queues.clear();let affected=0;for(const s of skiers){if(removedIds.some(id=>s.edge?.liftId===id||(s.edge?.route?.id===id||s.edge?.route?.pisteId===id)||s.networkNode?.startsWith(id+':'))){reset(s);affected++;}else if(!s.edge){s.plan=[];s.networkRevision=revision;}else if(s.edge.kind==='walk'){const route=network.routes.find(r=>r.id===s.edge.route?.id);if(route)s.edge.route=route;}}if(affected)ctx.notice(affected+' guests returned home or to the resort entrance after construction.');}
  function release(s,lift){const c=lift?.cabins[s.chair];if(c?.riders[s.seat]===s)c.riders[s.seat]=null;s.chair=-1;s.seat=-1;}
  function info(lift,end,dest){
   if(lift.endInfo)return lift.endInfo(end,dest);
   const top=end==='top',half=ctx.liftFrame(lift.def).length/2,sign=top?-1:1;
   return{end,queuePoint:i=>lift.worldPoint(0,sign*(half+4+i*.9)),load:lift.worldPoint(0,sign*half),unload:lift.worldPoint(0,-sign*half)};
  }
- function safeWalk(s,target,dt,pace=2.8,key=null,tag='walk'){
-  const station=ctx.stationAccess?.resolve(key);if(!station)return walkTo(s,target,dt,pace);
-  let nav=s.stationWalk;const stamp=station.hub+':'+tag;
-  if(!nav||nav.stamp!==stamp||Math.hypot(nav.x-target.x,nav.z-target.z)>.35){const points=ctx.stationAccess.route(station.definition,station.end,{x:s.x,z:s.z},target);if(!points)return false;nav=s.stationWalk={stamp,x:target.x,z:target.z,points,index:points.length>1?1:0};}
-  const point=nav.points[Math.min(nav.index,nav.points.length-1)];if(!point)return walkTo(s,target,dt,pace);
-  const y=ctx.skierSurfaceY?ctx.skierSurfaceY(point.x,point.z):ctx.terrainY(point.x,point.z),arrived=walkTo(s,new T.Vector3(point.x,y,point.z),dt,pace);
-  if(!arrived)return false;if(nav.index<nav.points.length-1){nav.index++;return false;}s.stationWalk=null;return true;
+ // Walk around the terminal when the straight line would cross it. Tolerances grow
+ // where exact points do not matter, so guests do not queue up for a spot of snow.
+ function safeWalk(s,target,dt,{pace=2.8,key=null,tag='walk',radius=.35,drift=.35}={}){
+  const station=ctx.stationAccess?.resolve(key);if(!station)return crowd.steer(s,target,dt,{pace,radius});
+  let nav=s.stationWalk;const stamp=station.hub+':'+tag;crowd.settle(s);
+  if(!nav||nav.stamp!==stamp||Math.hypot(nav.x-target.x,nav.z-target.z)>drift){const points=ctx.stationAccess.route(station.definition,station.end,{x:s.x,z:s.z},target);if(!points)return false;nav=s.stationWalk={stamp,x:target.x,z:target.z,points,index:points.length>1?1:0};}
+  const last=nav.index>=nav.points.length-1,point=last?target:nav.points[nav.index],arrived=crowd.steer(s,point,dt,{pace,radius:last?radius:.9,stop:last});
+  if(!arrived)return false;if(!last){nav.index++;return false;}s.stationWalk=null;return true;
  }
- function complete(s){if(s.skiPose)s.g.rotation.set(0,s.heading||0,0);motion.clear(s);s.stationWalk=null;s.networkNode=s.edge.to;if(s.networkRevision!==revision){s.plan=[];s.networkRevision=revision;}s.edge=null;s.state='networkIdle';s.t=0;if(s.networkNode===home(s)&&!s.plan.length&&s.hasOuting){s.state='networkAway';s.away=true;}s.g.scale.setScalar(1);s.g.rotation.x=s.g.rotation.z=0;}
+ function complete(s){queues.leave(s);if(s.skiPose)s.g.rotation.set(0,s.heading||0,0);motion.clear(s);s.stationWalk=null;s.networkNode=s.edge.to;if(s.networkRevision!==revision){s.plan=[];s.networkRevision=revision;}s.edge=null;s.state='networkIdle';s.t=0;if(s.networkNode===home(s)&&!s.plan.length&&s.hasOuting){s.state='networkAway';s.away=true;}size(s);s.g.rotation.x=s.g.rotation.z=0;}
  function queueCost(e){if(e.kind==='bus')return (ctx.shuttle.stats(e.shuttleId)?.waiting||0)*2;if(e.kind!=='lift')return 0;const lift=lifts.find(l=>l.def.id===e.liftId);if(!lift)return 1e6;if(!lift.operations.running)return 1e5;return skiers.filter(s=>s.edge?.liftId===e.liftId&&s.edge.end===e.end&&s.state==='queue').length*8/lift.LIFT.capacity;}
  function update(s,dt){
   if(s.retired)return;if(!s.networkNode)reset(s);
   const entry=network.nodes.get(home(s));if(!entry){s.g.visible=false;return;}s.g.visible=true;
   if(dt<=0)return;
-  s.t+=dt;s.walking=false;
+  s.t+=dt;s.simDt=dt;s.walking=false;
   if(s.state==='networkAway'){if(s.t>5){if(ctx.doc.buildings.length&&!s.homeBuilding)retire(s);else reset(s);}return;}
   if(s.state==='networkIdle'){
    if(s.networkRevision!==revision){s.plan=[];s.networkRevision=revision;}
@@ -49,44 +52,64 @@ window.LiftCoGuestNetwork=function(ctx){
   if(e.kind==='bus'){busGuest(s,dt);return;}
   if(e.kind!=='lift'){
    if(e.route){const r=e.route;
-    if(e.kind==='ski'||e.kind==='push')motion.advance(s,r,dt,e.kind==='push',!!e.reverse);
-    else{s.distance=Math.min(r.length,s.distance+dt*window.LiftCoGuestWalking.speed(s));const d=e.reverse?r.length-s.distance:s.distance;routePoint(r,d,a);routePoint(r,Math.max(0,Math.min(r.length,d+(e.reverse?-1:1))),b);s.x=a.x;s.z=a.z;s.g.position.set(a.x,e.kind==='walk'&&window.LiftCoFootpaths?window.LiftCoFootpaths.walkY(r,d,ctx.skierSurfaceY||ctx.terrainY):(ctx.skierSurfaceY?ctx.skierSurfaceY(a.x,a.z):ctx.terrainY(a.x,a.z))+.1,a.z);s.g.rotation.set(0,Math.atan2(b.x-a.x,b.z-a.z),0);s.walking=dt>0;}
+    if(e.kind==='ski'||e.kind==='push'){motion.advance(s,r,dt,e.kind==='push',!!e.reverse);const d=s.dodge||0;crowd.body(s).wish={x:Math.cos(s.heading)*d,z:-Math.sin(s.heading)*d};}
+    else{const c=crowd.body(s);c.used=true;c.rate=Math.min(window.LiftCoGuestWalking.speed(s),c.rate+2*dt);s.distance=Math.min(r.length,s.distance+dt*c.rate);const d=e.reverse?r.length-s.distance:s.distance;routePoint(r,d,a);routePoint(r,Math.max(0,Math.min(r.length,d+(e.reverse?-1:1))),b);s.x=a.x;s.z=a.z;s.g.position.set(a.x,e.kind==='walk'&&window.LiftCoFootpaths?window.LiftCoFootpaths.walkY(r,d,ctx.skierSurfaceY||ctx.terrainY):(ctx.skierSurfaceY?ctx.skierSurfaceY(a.x,a.z):ctx.terrainY(a.x,a.z))+.1,a.z);const run=Math.hypot(b.x-a.x,b.z-a.z)||1;s.g.rotation.set(0,Math.atan2(b.x-a.x,b.z-a.z),0);c.wish=crowd.pathOffset(s,r,s.distance,(b.x-a.x)/run,(b.z-a.z)/run);s.walking=dt>0;}
     if(s.distance>=r.length){if(e.kind==='ski'){servedRun();s.recent.push(r.id);if(s.recent.length>3)s.recent.shift();}complete(s);}
    }else{let target=network.nodes.get(e.to);if(!target){reset(s);return;}const next=s.plan[0],stationKey=e.stationKey||ctx.stationAccess?.resolve(e.to)?.hub||ctx.stationAccess?.resolve(e.from)?.hub;
-    if(e.kind==='stationWalk'&&next?.kind==='lift'&&next.from===e.to){const lift=lifts.find(l=>l.def.id===next.liftId);if(lift)target=info(lift,next.end,next.dest).queuePoint(0);}
-    if(safeWalk(s,target,dt,2.8,stationKey))complete(s);}
+    if(e.kind==='stationWalk'&&next?.kind==='lift'&&next.from===e.to){const lift=lifts.find(l=>l.def.id===next.liftId);if(lift){const l=queues.lane(lift,next.end,next.dest,info(lift,next.end,next.dest));target=queues.tailPoint(l,s);if(Math.hypot(target.x-s.x,target.z-s.z)<3.5){complete(s);updateSkierEquipment(s);return;}}}
+    if(safeWalk(s,target,dt,{key:stationKey,radius:1.1,drift:2.5}))complete(s);}
 
    if(s.state==='ski'||s.state==='skiPush')ctx.leaveSkiTracks?.(s);else s.lastTrack=null;updateSkierEquipment(s);if(s.state==='ski'||s.state==='skiPush')motion.pose(s);return;
   }
   const lift=lifts.find(l=>l.def.id===e.liftId);if(!lift){reset(s);return;}s.liftIndex=lifts.indexOf(lift);const dest=e.dest||(e.end==='base'?'top':'base'),station=info(lift,e.end,dest),arrival=info(lift,dest,e.end),moving=lift.operations.running;
-  if(['queue','load'].includes(s.state)&&!lift.operations.open){release(s,lift);s.plan=[];s.edge=null;s.state='networkIdle';return;}
+  if(['queue','load'].includes(s.state)&&!lift.operations.open){release(s,lift);queues.leave(s);s.plan=[];s.edge=null;s.state='networkIdle';return;}
   if(s.state==='queue'){
-   const line=skiers.filter(o=>o.edge?.liftId===e.liftId&&o.edge.end===e.end&&(e.end!=='mid'||o.edge.dest===dest)&&o.state==='queue').sort((a,b)=>a.ticket-b.ticket),index=line.indexOf(s),target=station.queuePoint(Math.max(0,index));
-   const arrived=safeWalk(s,target,dt,2.8,e.from,'queue');s.qi=index;
-   if(index===0&&arrived&&moving)for(let i=0;i<lift.cabins.length;i++){const c=lift.cabins[i];if(c.cameraOnly)continue;const seat=c.riders.indexOf(null);const ready=lift.LIFT.reversible?c.station===e.end&&c.door>.8&&c.dwellRemaining>3.4:lift.boardingWindow(c,e.end,'reserve',dest);if(ready&&seat>=0){c.riders[seat]=s;s.chair=i;s.seat=seat;s.state='load';s.t=0;s.seatedCabin=!!c.seatedCabin;break;}}
+   const l=queues.lane(lift,e.end,dest,station);
+   if(!queues.wait(s,l,dt)){
+    // Walk to the end of the line, then become part of it.
+    crowd.settle(s);s.qi=-1;safeWalk(s,queues.tailPoint(l,s),dt,{key:e.from,tag:'queue',radius:.5,drift:2.5});
+    if(queues.tryJoin(l,s,s.t))s.stationWalk=null;
+   }
   }else if(s.state==='load'){
    const c=lift.cabins[s.chair];if(!c){reset(s);return;}
-   const target=lift.LIFT.reversible&&lift.boardingPoint?lift.boardingPoint(s.seat,c):station.load;
-   if(lift.LIFT.reversible&&!lift.endInfo&&e.end==='top'){target.x+=lift.def.top[0]-lift.def.base[0];target.z+=lift.def.top[1]-lift.def.base[1];}
-   const arrived=safeWalk(s,target,moving?dt:0,4,e.from,'load');
-   const ready=lift.LIFT.reversible?c.station===e.end&&c.door>=.92&&c.dwellRemaining>2.8:lift.boardingWindow(c,e.end,'board',dest);
-   if(arrived&&ready&&moving){s.state='board';s.t=0;s.boardFrom=s.g.position.clone();}
-   else if(s.t>6&&moving){release(s,lift);s.state='queue';s.ticket=ctx.nextTicket();s.t=0;}
+   const l=s.boardLane||queues.lane(lift,e.end,dest,station),spot=s.loadSpot||(s.loadSpot=queues.spot(l,c,s.seat)),chair=!!lift.LIFT.isChair,reversible=lift.LIFT.reversible;
+   const target=new T.Vector3(spot.x,crowd.surface(spot.x,spot.z),spot.z);let arrived=false;
+   if(moving&&s.t>=(s.loadHold||0))arrived=crowd.steer(s,target,dt,{pace:3.1,radius:chair?.22:reversible?.75:.42});else crowd.settle(s);
+   // Line up with the row before reaching it, so skis stay parallel.
+   if(chair&&!arrived){const near=1-Math.min(1,Math.max(0,(Math.hypot(target.x-s.x,target.z-s.z)-.7)/1.1)),turn=Math.atan2(Math.sin(spot.yaw-s.g.rotation.y),Math.cos(spot.yaw-s.g.rotation.y));s.g.rotation.y+=turn*near;}
+   if(arrived)s.g.rotation.y=spot.yaw??Math.atan2(c.g.getWorldPosition(a).x-s.x,a.z-s.z);
+   const ready=reversible?c.station===e.end&&c.door>=.92&&c.dwellRemaining>2.8:lift.boardingWindow(c,e.end,'board',dest),gap=reversible?null:queues.delta(lift,c,station.gate);
+   // Chairs come to the riders. Cabin passengers step through the door in turn.
+   const turn=chair?gap===null||gap>-.45:clock-(c.lastBoarding??-9)>(reversible?Math.min(.30,6/lift.LIFT.capacity):.42);
+   if((arrived||chair&&gap>-.2&&Math.hypot(target.x-s.x,target.z-s.z)<.9)&&ready&&moving&&turn){s.state='board';s.t=0;s.boardFrom=s.g.position.clone();s.boardYaw=s.g.rotation.y;c.lastBoarding=clock;s.boardLane=null;}
+   else if(moving&&(reversible?c.station!==e.end||c.dwellRemaining<=2.8:gap!==null&&(gap>.4||gap<-20)||s.t>30)){release(s,lift);s.state='queue';s.loadSpot=null;s.boardLane=null;s.t=0;}
   }else if(s.state==='board'){
-   if(!moving){s.t-=dt;return;}const c=lift.cabins[s.chair];if(!c){reset(s);return;}cabinInterior(c,s.seat,a);const t=Math.min(1,s.t/.5);s.g.position.copy(s.boardFrom).lerp(a,t);s.g.scale.setScalar(1-.25*t);if(t>=1){s.state='ride';s.t=0;}
+   if(!moving){s.t-=dt;return;}const c=lift.cabins[s.chair];if(!c){reset(s);return;}cabinInterior(c,s.seat,a,s);const chair=!!lift.LIFT.isChair,t=Math.min(1,s.t/(chair?.45:.9)),k=t*t*(3-2*t);
+   if(chair)s.g.position.copy(s.boardFrom).lerp(a,k);
+   else{c.g.getWorldPosition(b);const dx=s.boardFrom.x-b.x,dz=s.boardFrom.z-b.z,n=Math.hypot(dx,dz)||1,door=lift.LIFT.reversible?0:1.05;b.set(door?b.x+dx/n*door:(s.boardFrom.x+a.x)/2,mix(s.boardFrom.y,a.y,.6),door?b.z+dz/n*door:(s.boardFrom.z+a.z)/2);s.g.position.copy(s.boardFrom).multiplyScalar((1-k)*(1-k)).addScaledVector(b,2*k*(1-k)).addScaledVector(a,k*k);}
+   const yaw=c.yaw+lift.root.rotation.y+(c.seatYaw?.[s.seat]||0),from=s.boardYaw??yaw;s.g.rotation.set(0,from+Math.atan2(Math.sin(yaw-from),Math.cos(yaw-from))*k,0);size(s,1-(1-RIDE)*k);if(t>=1){s.state='ride';s.t=0;s.loadSpot=null;}
   }else if(s.state==='ride'){
-   const c=lift.cabins[s.chair];if(!c){reset(s);return;}cabinInterior(c,s.seat,a);s.g.position.copy(a);s.g.rotation.set(c.sway||0,c.yaw+lift.root.rotation.y+(c.seatYaw?.[s.seat]||0),c.swayRoll||0,'YXZ');
-   const arrived=lift.unloadingWindow?lift.unloadingWindow(c,dest,e.end):c.door>=.92&&(lift.LIFT.reversible?c.station===dest&&c.dwellRemaining>2.8:lift.wrapDist(c.s,arrival.unloadGate)<.6);
-   if(arrived&&moving){s.unloadFrom=s.g.position.clone();s.unloadTo=lift.LIFT.reversible&&lift.unloadPoint?lift.unloadPoint(c):arrival.unload;if(lift.LIFT.reversible&&!lift.endInfo&&dest==='base'){s.unloadTo.x+=lift.def.base[0]-lift.def.top[0];s.unloadTo.z+=lift.def.base[1]-lift.def.top[1];s.unloadTo.y=ctx.skierSurfaceY?ctx.skierSurfaceY(s.unloadTo.x,s.unloadTo.z):ctx.terrainY(s.unloadTo.x,s.unloadTo.z);}s.unloadTo=s.unloadTo.clone();if(ctx.skierSurfaceY)s.unloadTo.y=ctx.skierSurfaceY(s.unloadTo.x,s.unloadTo.z);s.unloadCarrier=c;s.state='unload';s.t=0;}
+   const c=lift.cabins[s.chair];if(!c){reset(s);return;}cabinInterior(c,s.seat,a,s);s.g.position.copy(a);s.g.rotation.set(c.sway||0,c.yaw+lift.root.rotation.y+(c.seatYaw?.[s.seat]||0),c.swayRoll||0,'YXZ');
+   const reversible=lift.LIFT.reversible,chair=!!lift.LIFT.isChair,due=lift.unloadingWindow?lift.unloadingWindow(c,dest,e.end):c.door>=.92&&(reversible?c.station===dest&&c.dwellRemaining>2.8:lift.wrapDist(c.s,arrival.unloadGate)<.6);
+   if(due&&moving&&(chair||clock-(c.lastUnloading??-9)>(reversible?Math.min(.35,7/lift.LIFT.capacity):.5))){
+    c.lastUnloading=clock;s.unloadFrom=s.g.position.clone();const to=(reversible&&lift.unloadPoint?lift.unloadPoint(c):arrival.unload).clone();if(reversible&&!lift.endInfo&&dest==='base'){to.x+=lift.def.base[0]-lift.def.top[0];to.z+=lift.def.base[1]-lift.def.top[1];}
+    // Riders step off into their own space: a loose row from a chair, a small group from a cabin.
+    c.g.getWorldPosition(b);const yaw=c.yaw+lift.root.rotation.y,fx=Math.sin(yaw),fz=Math.cos(yaw);let ox=to.x-b.x,oz=to.z-b.z;const along=ox*fx+oz*fz;ox-=fx*along;oz-=fz*along;const n=Math.hypot(ox,oz)||1;ox/=n;oz/=n;
+    const side=a.clone().sub(b),outer=c.riders.map((_,i)=>i).sort((i,j)=>{const p=cabinInterior(c,i,new T.Vector3()),q=cabinInterior(c,j,new T.Vector3());return(q.x-p.x)*ox+(q.z-p.z)*oz;}).indexOf(s.seat),cols=chair?Math.min(3,c.riders.length):2;
+    const col=cols-1-outer%cols,row=Math.floor(outer/cols),lead=chair?1.2+row*2.2:((outer>>1)%3-1)*.75;
+    to.x+=ox*col*.74+fx*lead;to.z+=oz*col*.74+fz*lead;to.y=crowd.surface(to.x,to.z);s.unloadTo=to;s.unloadYaw=s.g.rotation.y;s.unloadCarrier=c;s.state='unload';s.t=0;
+   }
   }else if(s.state==='unload'){
-   const t=Math.min(1,s.t/.8);if(s.unloadCarrier)cabinInterior(s.unloadCarrier,s.seat,s.unloadFrom);s.g.position.copy(s.unloadFrom).lerp(s.unloadTo,t);s.g.scale.setScalar(.75+.25*t);s.x=s.g.position.x;s.z=s.g.position.z;if(t>=1){release(s,lift);s.unloadCarrier=null;s.state='networkExit';const next=s.plan[0];s.exitNode=next?.kind==='stationWalk'&&next.from===e.to?next.to:e.to;s.g.rotation.x=s.g.rotation.z=0;}
+   const chair=!!lift.LIFT.isChair,t=Math.min(1,s.t/(chair?1.15:.9)),k=chair?t:t*t*(3-2*t);if(s.unloadCarrier&&t<.35)cabinInterior(s.unloadCarrier,s.seat,s.unloadFrom,s);s.g.position.copy(s.unloadFrom).lerp(s.unloadTo,k);size(s,RIDE+(1-RIDE)*k);
+   const yaw=chair?s.unloadYaw:Math.atan2(s.unloadTo.x-s.unloadFrom.x,s.unloadTo.z-s.unloadFrom.z);s.g.rotation.set(0,s.unloadYaw+Math.atan2(Math.sin(yaw-s.unloadYaw),Math.cos(yaw-s.unloadYaw))*k,0);
+   s.x=s.g.position.x;s.z=s.g.position.z;if(t>=1){release(s,lift);s.unloadCarrier=null;s.state='networkExit';s.t=0;crowd.body(s).rate=chair?1.4:.6;const next=s.plan[0];s.exitNode=next?.kind==='stationWalk'&&next.from===e.to?next.to:e.to;s.g.rotation.x=s.g.rotation.z=0;}
   }else if(s.state==='networkExit'){
-   const chosen=s.exitNode||e.to,target=network.nodes.get(chosen);if(!target){reset(s);return;}if(safeWalk(s,target,dt,2.8,e.to,'exit')){const next=s.plan[0];complete(s);if(next===s.plan[0]&&next?.kind==='stationWalk'&&next.to===chosen){s.plan.shift();s.networkNode=chosen;}s.exitNode=null;}
+   const chosen=s.exitNode||e.to,target=network.nodes.get(chosen);if(!target){reset(s);return;}if(safeWalk(s,target,dt,{key:e.to,tag:'exit',radius:1.1})){const next=s.plan[0];complete(s);if(next===s.plan[0]&&next?.kind==='stationWalk'&&next.to===chosen){s.plan.shift();s.networkNode=chosen;}s.exitNode=null;}
   }
   updateSkierEquipment(s);
  }
  function busGuest(s,dt){const e=s.edge,bus=ctx.shuttle.buses.get(e.shuttleId);if(!bus){reset(s);return;}
-  s.equipmentCarried=1;s.skis.visible=false;s.legs.visible=true;s.seatedLegs.visible=false;s.g.scale.setScalar(1);s.g.rotation.x=s.g.rotation.z=0;
+  s.equipmentCarried=1;s.skis.visible=false;s.legs.visible=true;s.seatedLegs.visible=false;size(s);s.g.rotation.x=s.g.rotation.z=0;
   if(s.state==='busQueue'){
    if(bus.definition.open===false){s.plan=[];s.edge=null;s.state='networkIdle';return;}
    const line=skiers.filter(o=>o.state==='busQueue'&&o.edge?.shuttleId===e.shuttleId&&o.edge.from===e.from).sort((a,b)=>a.ticket-b.ticket),i=line.indexOf(s),p=network.nodes.get(e.from+':ped')||network.nodes.get(e.from),target=new T.Vector3(p.x+(i%3)*.8,ctx.terrainY(p.x,p.z),p.z+Math.floor(i/3)*.9),arrived=walkTo(s,target,dt);
@@ -103,7 +126,7 @@ window.LiftCoGuestNetwork=function(ctx){
   if(s.retired||s.edge?.kind==='bus')return false;
   s.playerControlled=true;s.plan=[];s.away=false;s.hasOuting=false;
   if(s.edge?.kind==='lift')return true;
-  motion.clear(s);s.edge=null;s.state='playerWalk';s.t=0;s.g.scale.setScalar(1);s.g.rotation.x=s.g.rotation.z=0;return true;
+  motion.clear(s);s.edge=null;s.state='playerWalk';s.t=0;size(s);s.g.rotation.x=s.g.rotation.z=0;return true;
  }
  function playerCabins(s,lift,end,dest){
   if(!s.playerControlled||s.edge||!lift.operations.open||!lift.operations.running)return [];
@@ -139,12 +162,12 @@ window.LiftCoGuestNetwork=function(ctx){
  }
  function cancelPlayerBoarding(s){
   if(!s.playerControlled||s.edge?.kind!=='lift'||!['queue','load'].includes(s.state))return false;
-  release(s,lifts.find(l=>l.def.id===s.edge.liftId));s.stationWalk=null;s.edge=null;s.plan=[];s.state='playerWalk';s.t=0;motion.clear(s);return true;
+  release(s,lifts.find(l=>l.def.id===s.edge.liftId));queues.leave(s);s.loadSpot=null;s.boardLane=null;s.stationWalk=null;s.edge=null;s.plan=[];s.state='playerWalk';s.t=0;motion.clear(s);return true;
  }
  function resumePlayerWalking(s){
   if(!s.playerControlled||s.edge?.kind!=='lift'||s.state!=='networkExit'||s.chair>=0||s.unloadCarrier)return false;
   s.networkNode=s.edge.to;s.edge=null;s.plan=[];s.stationWalk=null;s.exitNode=null;s.unloadFrom=null;s.unloadTo=null;
-  motion.clear(s);s.state='playerWalk';s.t=0;s.walking=false;s.g.scale.setScalar(1);s.g.rotation.x=s.g.rotation.z=0;return true;
+  motion.clear(s);s.state='playerWalk';s.t=0;s.walking=false;size(s);s.g.rotation.x=s.g.rotation.z=0;return true;
  }
  function releasePlayer(s){
   s.playerControlled=false;
@@ -158,5 +181,5 @@ window.LiftCoGuestNetwork=function(ctx){
   if(nearest){const {edge,d}=nearest;s.edge=edge;s.networkNode=edge.from;s.distance=edge.reverse?edge.route.length-d:d;s.state=edge.kind==='ski'?'ski':'networkWalk';s.plan=network.shortest(edge.to,home(s),s.ability,queueCost)||[];s.t=0;}
   else{reset(s);ctx.notice('Guest returned home after leaving control away from a route.');}
  }
- return{update,reset,changed,populate,infrastructureChanged,takeControl,playerCabins,boardPlayer,cancelPlayerBoarding,resumePlayerWalking,releasePlayer,stationInfo:info,pose:motion.pose,clearPose:motion.clear,animate:motion.tick};
+ return{update,reset,changed,populate,infrastructureChanged,takeControl,playerCabins,boardPlayer,cancelPlayerBoarding,resumePlayerWalking,releasePlayer,stationInfo:info,pose:motion.pose,clearPose:motion.clear,animate(dt){crowd.finish(dt);motion.tick(dt);}};
 };

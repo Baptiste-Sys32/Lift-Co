@@ -25,27 +25,27 @@ window.LiftCoGuestAnimation=(()=>{
     for(let i=0;i<rig.parts.length;i++){
      const part=rig.parts[i],foot=feet[i],q=((m.phase+(part.side>0?Math.PI:0))%(Math.PI*2)+Math.PI*2)%(Math.PI*2),swing=clamp((q-Math.PI)/Math.PI,0,1);
      foot.lift=Math.sin(swing*Math.PI)*(shuffle?.025:s.playerSprinting?.13:.085)*amount;
-     const z=(q<=Math.PI?stride*(.5-q/Math.PI):stride*(-.5+swing*swing*(3-2*swing)))*amount,x=part.side*.15;
+     const z=(q<=Math.PI?stride*(.5-q/Math.PI):stride*(-.5+swing*swing*(3-2*swing)))*amount,x=part.side*.13;
      foot.at.set(x,.15+foot.lift,z);foot.pitch=pitch-Math.sin(swing*Math.PI)*.06*amount;
      if(ctx.height){world.set(x,0,z).applyQuaternion(s.g.quaternion).add(p);foot.at.y+=clamp(ctx.height(world.x,world.z)-rootHeight,-.16,.16);}
      // Lower the pelvis to stay within two fixed-length leg bones on slopes.
      hipY=Math.min(hipY,foot.at.y+Math.sqrt(Math.max(.01,.819*.819-(z+.025)**2)));
     }
     for(let i=0;i<rig.parts.length;i++){
-     const part=rig.parts[i],foot=feet[i];ankle.copy(foot.at);hip.set(part.side*.15,hipY,-.025);
+     const part=rig.parts[i],foot=feet[i];ankle.copy(foot.at);hip.set(part.side*.098,hipY,-.015);
      const dy=ankle.y-hip.y,dz=ankle.z-hip.z,length=Math.max(.001,Math.hypot(dy,dz)),along=(.42*.42-.40*.40+length*length)/(2*length),bendLength=Math.sqrt(Math.max(0,.42*.42-along*along));
      knee.set(hip.x,hip.y+dy/length*along+dz/length*bendLength,hip.z+dz/length*along-dy/length*bendLength);
      bone(rig,part.thigh,hip,knee);bone(rig,part.shin,knee,ankle);part.kneecap.position.copy(knee);
      part.boot.position.copy(ankle);part.boot.position.y-=.055;part.boot.position.z+=.035;part.boot.rotation.set(foot.pitch,0,0);
-     const ski=s.skis.children[part.side>0?1:0];if(ski){ski.position.z=shuffle?ankle.z:0;ski.position.y=shuffle?foot.lift:0;ski.rotation.set(shuffle?foot.pitch:0,0,0);}
+     const ski=s.skis.children[part.side>0?1:0];if(ski){ski.position.z=shuffle?ankle.z+.035:0;ski.position.y=shuffle?foot.lift:0;ski.rotation.set(shuffle?foot.pitch:0,0,0);}
     }
    }
    const bend=['takeOff','putOn'].includes(s.state)?.48*Math.sin(Math.PI*clamp(s.t/1.15,0,1)):0;
    s.upperBody.position.set(0,hipY,0);s.upperBody.rotation.set(bend+(s.playerSprinting?.10:.025)*amount,Math.sin(m.phase)*.025*amount,Math.sin(m.phase)*.018*amount);
    s.head.rotation.set(0,Math.sin(m.clock*.43+u*5)*.13*(1-amount),0);
    for(let i=0;i<s.arms.length;i++){
-    const {arm,elbow,side}=s.arms[i],hold=side>0&&s.skis.visible?carried:0,phase=m.phase+(side>0?Math.PI:0);
-    arm.rotation.set(Math.cos(phase)*.34*amount*(1-hold)-hold*.08,0,side*.1*(1-hold)+hold*.35);elbow.rotation.x=-.23-hold*.87-Math.max(0,-Math.cos(phase))*.16*amount*(1-hold);
+    const {arm,elbow,side}=s.arms[i],hold=side>0&&s.skis.visible?carried:0,over=hold*(s.shoulderEase||0),phase=m.phase+(side>0?Math.PI:0);
+    arm.rotation.set(Math.cos(phase)*.40*amount*(1-hold)-mix(hold*.30,.78,over)+(1-hold)*.04,0,side*.13*(1-hold)+hold*mix(.16,.02,over));elbow.rotation.x=-.26-mix(hold*.95,1.55,over)-Math.max(0,-Math.cos(phase))*.22*amount*(1-hold);elbow.rotation.z=0;
     rig.poles[i].visible=near&&!shuffle&&hold<.5;rig.poles[i].rotation.x=.12+Math.cos(phase)*.12*amount;rig.poles[i].rotation.z=side*.16-s.upperBody.rotation.z;
    }
   }
