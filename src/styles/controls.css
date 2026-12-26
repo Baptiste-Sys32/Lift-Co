@@ -142,3 +142,8 @@ body.compact-ui #transferEditor h2{margin:0 0 12px}
 body.compact-ui #transferEditor .row{margin-top:14px}
 body.compact-ui #transferStatus{font:13px/1.45 Barlow,sans-serif;color:#963e28;margin-top:10px}
 body.compact-ui #transferStatus:empty{display:none}
+
+/* Save warnings. Shown even with the interface hidden, because they concern the player's work. */
+#saveAlert{position:fixed;z-index:40;top:18px;left:50%;transform:translateX(-50%);display:flex;align-items:flex-start;gap:14px;width:min(560px,calc(100vw - 32px));padding:14px 16px;border:1px solid #b8674a;border-left-width:5px;border-radius:7px;background:#fffaf3;color:#3a3029;box-shadow:0 8px 30px #203b4a33;font:15px/1.45 Barlow,sans-serif}#saveAlert[hidden]{display:none}#saveAlert p{margin:0;flex:1}
+#saveDialog{width:min(520px,calc(100vw - 32px));padding:24px;border:0;border-radius:10px;background:#fffdf8;color:#2f3f38;box-shadow:0 20px 60px #1b2f3a55;font:15px/1.5 Barlow,sans-serif}#saveDialog::backdrop{background:#1d2c3566}#saveDialog h2{margin:0 0 10px;font:600 23px/1.25 Barlow,sans-serif}#saveDialog p{margin:0 0 12px}.save-dialog-status:empty{display:none}.save-dialog-status{color:#8a4a32}.save-dialog-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.save-dialog-actions .primary{background:#415c4c;border-color:#415c4c;color:#fff}
+@media(min-width:900px){#saveAlert{top:138px;left:calc(50% + 180px);max-width:calc(100vw - 420px)}}

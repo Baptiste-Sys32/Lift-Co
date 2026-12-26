@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="./src/styles/village-workbench.css?v=slope-polish-2">
 <link rel="stylesheet" href="./src/styles/guest-controller.css?v=4.3.7">
 <link rel="stylesheet" href="./src/styles/lift-inspector.css?v=4.3.0">
-<link rel="stylesheet" href="./src/styles/controls.css?v=4.2.1">
+<link rel="stylesheet" href="./src/styles/controls.css?v=6.0.0">
 <style>
 .empty-network{padding:19px 15px 16px;border:1px solid var(--line);background:#ebece1;border-top:2px solid var(--gold)}.empty-network h2{font-size:25px;margin:9px 0}.empty-network p{font:11px/1.8 sans-serif;color:#7b8472}.empty-network button{width:100%;margin-top:16px;background:var(--ink);border-color:var(--ink);color:#fff8e8}.empty-network .empty-symbol{font:24px Georgia;color:#c49b57}.map-area{margin-top:14px;display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font:10px monospace;color:#7b8472}#btnAdd:disabled{opacity:.4}.place-title #viewTitle{max-width:430px}
 </style>
@@ -53,6 +53,7 @@
 <div id="hint" hidden>WASD = fly · right-drag / Space + mouse = look · Shift = faster · drag = orbit · scroll = zoom</div>
 <section id="buildProfile" hidden><div class="row spread"><span class="eyebrow">LINE PROFILE / DRAG A DOT TO SET TOWER HEIGHT</span><span id="profileLegend" class="mono">Snow / Rope / Cabin floor</span></div><svg id="mountainProfile" viewBox="0 0 1000 180" role="img" aria-label="Terrain and editable lift profile"></svg></section>
 <div id="saveNotice" role="status" hidden>Resort saved.</div>
+<div id="saveAlert" role="alert" hidden><p id="saveAlertText"></p><button id="saveAlertClose" type="button">Dismiss</button></div>
 <div id="err"></div>
 <script src="./assets/generated/tree-pack.js?v=5.0.1"></script>
 <script src="./assets/data/terrain-heightmap.js"></script>
@@ -70,7 +71,7 @@
 <script src="./src/resort/graphics.js?v=4.2.0"></script>
 <script src="./src/resort/guest-controller.js?v=4.3.8"></script>
 <script src="./src/resort/lift-inspector.js?v=4.3.0"></script>
-<script src="./src/resort/interface.js?v=4.2.1"></script>
+<script src="./src/resort/interface.js?v=6.0.0"></script>
 <script src="./src/lifts/tower-mast.js?v=3"></script>
 <script src="./src/lifts/wheel-parts.js?v=4.3.0"></script>
 <script src="./src/lifts/gondola-pylons.js?v=4.3.1"></script>
@@ -95,6 +96,7 @@
 <script src="./src/lifts/station-designs.js?v=1"></script>
 <script src="./src/builder/draft-store.js?v=polish-20261020-1"></script>
 <script src="./src/builder/resort-editor.js?v=polish-20261020-1"></script>
+<script src="./src/resort/save-guard.js?v=1"></script>
 <script src="./src/resort/document.js?v=4.3.4"></script>
 <script src="./src/resort/walk-curves.js?v=4.3.2"></script>
 <script src="./src/resort/path-shape.js?v=6.0.0"></script>
@@ -229,27 +231,31 @@ let navigationSavePending=false;
 const SOLO_HOLD_BACKUP_PREFIX='lift-co-pre-solo-hold-20261016:';
 // All required pre-change backups share this gate; any failure blocks saving.
 let saveBackupsReady=true;
-try{for(const key of Object.keys(localStorage).filter(k=>k.startsWith('lift-co-upper-snowfields-v1:'))){
+try{for(const key of Object.keys(localStorage).filter(k=>k.startsWith('lift-co-upper-snowfields-v1:')&&window.LiftCoSaveGuard.predatesV4(localStorage.getItem(k)))){
  const backup=SOLO_HOLD_BACKUP_PREFIX+key;
  if(localStorage.getItem(backup)===null)localStorage.setItem(backup,localStorage.getItem(key));
 }}catch{saveBackupsReady=false;console.warn('Pre-change resort backup unavailable; automatic saving is disabled.');}
 // Keep the pre-funitel network in browser storage before saving the updated game.
-try{for(const key of Object.keys(localStorage).filter(k=>k.startsWith('lift-co-upper-snowfields-v1:'))){
+try{for(const key of Object.keys(localStorage).filter(k=>k.startsWith('lift-co-upper-snowfields-v1:')&&window.LiftCoSaveGuard.predatesV4(localStorage.getItem(k)))){
  const backup='lift-co-pre-funitel-20261016:'+key;
  if(localStorage.getItem(backup)===null)localStorage.setItem(backup,localStorage.getItem(key));
 }}catch{saveBackupsReady=false;console.warn('Pre-funitel save backup unavailable; automatic saving is disabled.');}
-try{const original=localStorage.getItem(SAVE_KEY);if(original!==null&&localStorage.getItem('lift-co-before-build-operate:'+SAVE_KEY)===null)localStorage.setItem('lift-co-before-build-operate:'+SAVE_KEY,original);}catch{saveBackupsReady=false;console.warn('Build/operate save backup unavailable; saving is disabled.');}
+try{const original=localStorage.getItem(SAVE_KEY);if(original!==null&&window.LiftCoSaveGuard.predatesV4(original)&&localStorage.getItem('lift-co-before-build-operate:'+SAVE_KEY)===null)localStorage.setItem('lift-co-before-build-operate:'+SAVE_KEY,original);}catch{saveBackupsReady=false;console.warn('Build/operate save backup unavailable; saving is disabled.');}
 // Snapshot existing slots before Solo becomes buildable again. A failed backup
 // uses the same blocking gate as all earlier migrations.
-try{for(const key of Object.keys(localStorage).filter(k=>k.startsWith('lift-co-upper-snowfields-v1:'))){const backup='lift-co-pre-solo-integration-20261018:'+key;if(localStorage.getItem(backup)===null)localStorage.setItem(backup,localStorage.getItem(key));}}catch{saveBackupsReady=false;console.warn('Solo integration backup unavailable; saving is disabled.');}
-try{for(const key of Object.keys(localStorage).filter(k=>k.startsWith('lift-co-upper-snowfields-v1:'))){const backup='lift-co-pre-next-lifts-20261018:'+key;if(localStorage.getItem(backup)===null)localStorage.setItem(backup,localStorage.getItem(key));}}catch{saveBackupsReady=false;console.warn('New lift integration backup unavailable; saving is disabled.');}
-try{for(const key of Object.keys(localStorage).filter(k=>k.startsWith('lift-co-upper-snowfields-v1:'))){const backup='lift-co-pre-station-styles-20261020:'+key;if(localStorage.getItem(backup)===null)localStorage.setItem(backup,localStorage.getItem(key));}}catch{saveBackupsReady=false;console.warn('Station design backup unavailable; saving is disabled.');}
-try{for(const key of Object.keys(localStorage).filter(k=>k.startsWith('lift-co-upper-snowfields-v1:'))){const backup='lift-co-pre-v3-20261018:'+key;if(localStorage.getItem(backup)===null)localStorage.setItem(backup,localStorage.getItem(key));}}catch{saveBackupsReady=false;console.warn('V3 save backup unavailable; saving is disabled.');}
-try{for(const key of Object.keys(localStorage).filter(k=>k.startsWith('lift-co-upper-snowfields-v1:'))){const backup='lift-co-before-village-20261020:'+key;if(localStorage.getItem(backup)===null)localStorage.setItem(backup,localStorage.getItem(key));}}catch{saveBackupsReady=false;console.warn('Village backup unavailable; saving is disabled.');}
-try{for(const key of Object.keys(localStorage).filter(k=>k.startsWith('lift-co-upper-snowfields-v1:'))){const backup='lift-co-before-village-workbench-20261021:'+key;if(localStorage.getItem(backup)===null)localStorage.setItem(backup,localStorage.getItem(key));}}catch{saveBackupsReady=false;console.warn('Village workbench backup unavailable; saving is disabled.');}
-try{for(const key of Object.keys(localStorage).filter(k=>k.startsWith('lift-co-upper-snowfields-v1:'))){const backup='lift-co-pre-v4-20261021:'+key;if(localStorage.getItem(backup)===null)localStorage.setItem(backup,localStorage.getItem(key));}}catch{saveBackupsReady=false;console.warn('V4 save backup unavailable; saving is disabled.');}
-let savedResort=null;
-try{savedResort=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');}catch(error){console.warn('Resort save unavailable.');}
+try{for(const key of Object.keys(localStorage).filter(k=>k.startsWith('lift-co-upper-snowfields-v1:')&&window.LiftCoSaveGuard.predatesV4(localStorage.getItem(k)))){const backup='lift-co-pre-solo-integration-20261018:'+key;if(localStorage.getItem(backup)===null)localStorage.setItem(backup,localStorage.getItem(key));}}catch{saveBackupsReady=false;console.warn('Solo integration backup unavailable; saving is disabled.');}
+try{for(const key of Object.keys(localStorage).filter(k=>k.startsWith('lift-co-upper-snowfields-v1:')&&window.LiftCoSaveGuard.predatesV4(localStorage.getItem(k)))){const backup='lift-co-pre-next-lifts-20261018:'+key;if(localStorage.getItem(backup)===null)localStorage.setItem(backup,localStorage.getItem(key));}}catch{saveBackupsReady=false;console.warn('New lift integration backup unavailable; saving is disabled.');}
+try{for(const key of Object.keys(localStorage).filter(k=>k.startsWith('lift-co-upper-snowfields-v1:')&&window.LiftCoSaveGuard.predatesV4(localStorage.getItem(k)))){const backup='lift-co-pre-station-styles-20261020:'+key;if(localStorage.getItem(backup)===null)localStorage.setItem(backup,localStorage.getItem(key));}}catch{saveBackupsReady=false;console.warn('Station design backup unavailable; saving is disabled.');}
+try{for(const key of Object.keys(localStorage).filter(k=>k.startsWith('lift-co-upper-snowfields-v1:')&&window.LiftCoSaveGuard.predatesV4(localStorage.getItem(k)))){const backup='lift-co-pre-v3-20261018:'+key;if(localStorage.getItem(backup)===null)localStorage.setItem(backup,localStorage.getItem(key));}}catch{saveBackupsReady=false;console.warn('V3 save backup unavailable; saving is disabled.');}
+try{for(const key of Object.keys(localStorage).filter(k=>k.startsWith('lift-co-upper-snowfields-v1:')&&window.LiftCoSaveGuard.predatesV4(localStorage.getItem(k)))){const backup='lift-co-before-village-20261020:'+key;if(localStorage.getItem(backup)===null)localStorage.setItem(backup,localStorage.getItem(key));}}catch{saveBackupsReady=false;console.warn('Village backup unavailable; saving is disabled.');}
+try{for(const key of Object.keys(localStorage).filter(k=>k.startsWith('lift-co-upper-snowfields-v1:')&&window.LiftCoSaveGuard.predatesV4(localStorage.getItem(k)))){const backup='lift-co-before-village-workbench-20261021:'+key;if(localStorage.getItem(backup)===null)localStorage.setItem(backup,localStorage.getItem(key));}}catch{saveBackupsReady=false;console.warn('Village workbench backup unavailable; saving is disabled.');}
+try{for(const key of Object.keys(localStorage).filter(k=>k.startsWith('lift-co-upper-snowfields-v1:')&&window.LiftCoSaveGuard.predatesV4(localStorage.getItem(k)))){const backup='lift-co-pre-v4-20261021:'+key;if(localStorage.getItem(backup)===null)localStorage.setItem(backup,localStorage.getItem(key));}}catch{saveBackupsReady=false;console.warn('V4 save backup unavailable; saving is disabled.');}
+// Read the save without ever risking it: an unreadable one stays in place, and
+// saving stays off until the player decides what to do with it.
+const saveGuard=window.LiftCoSaveGuard.create({storage:localStorage,saveKey:SAVE_KEY});
+let savedRaw=null,saveHeld=null;try{savedRaw=localStorage.getItem(SAVE_KEY);}catch{saveBackupsReady=false;}
+const saveCheck=window.LiftCoSaveGuard.inspect(savedRaw);let savedResort=saveCheck.save;
+if(['damaged','newer'].includes(saveCheck.status)){saveHeld=saveCheck.status;saveBackupsReady=false;}
 function validLiftDefinition(d){return !window.LiftCoPlacement.definitionReason(d,window.LiftCoLiftTypes,MAP);}
 
 let resortTools=null;
@@ -257,6 +263,17 @@ const RESORT={lifts:[]};
 if([1,2,3].includes(savedResort?.version)&&Array.isArray(savedResort.lifts))for(const d of savedResort.lifts.filter(validLiftDefinition)){
  const index=RESORT.lifts.findIndex(l=>l.id===d.id);if(index>=0)RESORT.lifts[index]=d;else RESORT.lifts.push(d);
 }
+// A lift that no longer passes the building rules becomes an unfinished lift the
+// player can repair. The untouched save is set aside as well.
+const unloadedLifts=(Array.isArray(savedResort?.lifts)?savedResort.lifts:[]).filter(d=>!validLiftDefinition(d));
+let unloadedNotice='';
+if(unloadedLifts.length){
+ const kept=saveGuard.setAside(savedRaw),drafts=window.LiftCoDraftStore.create({storage:()=>localStorage,saveKey:SAVE_KEY,types:window.LiftCoLiftTypes,coordinateLimit:MAP.buildLimit+MAP.maxLineLength}),known=new Set(drafts.list().map(r=>r.definition.id));
+ const drafted=unloadedLifts.filter(d=>known.has(d.id)||drafts.save({format:'lift-co-construction-draft',version:1,slot:SAVE_KEY,definition:d,editId:null,history:[],redo:[]}));
+ if(!kept)saveBackupsReady=false;
+ const names=unloadedLifts.map(d=>typeof d.name==='string'&&d.name||'Unnamed lift').join(', ');
+ unloadedNotice=(unloadedLifts.length===1?'This lift could not be opened: ':'These lifts could not be opened: ')+names+'. '+(drafted.length===unloadedLifts.length?'Repair '+(drafted.length===1?'it':'them')+' under Unfinished lifts.':drafted.length?'Some can be repaired under Unfinished lifts.':'')+(kept?' Your original save is kept too.':' Saving is off, because the browser has no room for a copy of your original save.');
+}else if(saveCheck.status==='ok')saveGuard.keepGood(savedRaw,savedResort);
 window.LiftCoThree=THREE;
 const resortDocument=window.LiftCoResort.migrate(savedResort,RESORT.lifts);
 RESORT.lifts=resortDocument.lifts;
@@ -1830,7 +1847,12 @@ $('toggleInterface').onclick=()=>{
 };
 syncSpeed();
 
-const savedNotice=sessionStorage.getItem('lift-co-empty-notice');if(savedNotice){sessionStorage.removeItem('lift-co-empty-notice');$('saveNotice').textContent=savedNotice;$('saveNotice').hidden=false;setTimeout(()=>$('saveNotice').hidden=true,4500);}
+// One message at a time. Warnings stay until dismissed and are never hidden by a timer.
+let noticeTimer=null;
+function showNotice(text,duration=5000){clearTimeout(noticeTimer);$('saveNotice').textContent=text;$('saveNotice').hidden=false;noticeTimer=setTimeout(()=>$('saveNotice').hidden=true,duration);}
+function showSaveAlert(text){$('saveAlertText').textContent=text;$('saveAlert').hidden=false;}
+$('saveAlertClose').onclick=()=>$('saveAlert').hidden=true;
+const savedNotice=sessionStorage.getItem('lift-co-empty-notice');if(savedNotice){sessionStorage.removeItem('lift-co-empty-notice');showNotice(savedNotice,4500);}
 
 addEventListener('resize', () => {
   camera.aspect = app.clientWidth / app.clientHeight; camera.updateProjectionMatrix();
@@ -1839,21 +1861,44 @@ addEventListener('resize', () => {
 
 // Preserve progress without overwriting a construction/removal save during reload.
 function resortSnapshot(){return{...window.LiftCoResort.copy(resortDocument),version:3,releaseVersion:4,mapVersion:MAP_VERSION,lifts:RESORT.lifts.map(serializeLift),selectedLineId:lifts[selectedLiftIndex]?.def.id||null,served,skierCount:skiers.length,time:+$('tod').value,speed:construction.active?construction.resumeSpeed:resortTools?.active?resortTools.resumeSpeed:speed,softShadows:$('softShadows').checked,uiHidden:document.body.classList.contains('ui-hidden'),camera:{position:camera.position.toArray(),target:(rideMode?camera.position.clone().addScaledVector(camera.getWorldDirection(new THREE.Vector3()),24):controls.target).toArray()}};}
-function persistResort(){if(navigationSavePending||!saveBackupsReady)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(resortSnapshot()));}catch{console.warn('Resort could not be saved.');}}
+function persistResort(){if(navigationSavePending||!saveBackupsReady)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(resortSnapshot()));}catch{showSaveAlert('Your resort could not be saved: the browser storage is full or blocked. Download a resort backup now to keep your work.');}}
+// Replace this slot, then reload before the current resort can save over it.
+function openResort(raw){localStorage.setItem(SAVE_KEY,raw);navigationSavePending=true;sessionStorage.removeItem(DELETE_UNDO_KEY);location.reload();}
+function askAboutHeldSave(){
+ const guard=window.LiftCoSaveGuard,good=saveGuard.lastGood(),full='The browser has no room for a safety copy. Download the save first, then free some storage.',actions=[];let downloaded=false;
+ const secured=()=>saveGuard.setAside(savedRaw)||downloaded;
+ if(good)actions.push({label:good.older?'Open an older copy':'Open the last good copy',primary:true,run(){if(!secured())return full;try{openResort(good.raw);}catch{return 'The copy could not be opened: the browser storage is full or blocked.';}return 'Opening your resort...';}});
+ actions.push({label:'Download this save',run(){guard.download(savedRaw,'lift-co-unreadable-save-'+new Date().toISOString().slice(0,10)+'.json');downloaded=true;return 'Download started. Your save is still in place.';}});
+ actions.push({label:'Start a new resort',run(close){if(!secured())return full;saveHeld=null;saveBackupsReady=true;close();showNotice('New resort started. Your old save is kept.');}});
+ guard.ask({title:saveHeld==='newer'?'This resort needs a newer version of the game':'This resort could not be opened',text:(saveHeld==='newer'?'It was saved by a newer version of Lift Co.':'The save is damaged.')+' Nothing has been overwritten. '+(good?(good.older?'An older copy, made before version 4, has ':'The last good copy has ')+guard.summary(good.save)+'.':'There is no earlier copy in this browser. If you downloaded a backup, start a new resort and load it from the Resort tab.'),actions});
+}
+const loadBackup=document.createElement('button'),backupFile=document.createElement('input');loadBackup.id='importResort';loadBackup.type='button';loadBackup.textContent='Load resort backup ↥';loadBackup.style.cssText='width:100%;margin-top:8px';backupFile.type='file';backupFile.id='resortBackupFile';backupFile.accept='.json,application/json';backupFile.hidden=true;
+$('exportResort').after(loadBackup,backupFile);loadBackup.onclick=()=>{if(construction.active||resortTools?.active){showNotice('Finish or cancel your construction first.');return;}backupFile.click();};
+backupFile.onchange=async e=>{
+ const file=e.target.files[0],guard=window.LiftCoSaveGuard;if(!file)return;
+ try{
+  const backup=guard.readBackup(await file.text()),current=resortSnapshot();
+  guard.ask({title:'Load this backup?',text:'It has '+guard.summary(backup.save)+'. It replaces the resort you have open, which has '+guard.summary(current)+'. A copy of the open resort is kept.',actions:[
+   {label:'Load backup',primary:true,run(){if(guard.built(current)&&!saveGuard.setAside(JSON.stringify(current)))return 'The browser has no room to keep the open resort. Download it first, then free some storage.';try{openResort(backup.raw);}catch{return 'The backup does not fit in the browser storage. Nothing was changed.';}return 'Loading...';}},
+   {label:'Cancel',run(close){close();}}]});
+ }catch(error){showNotice(error.message);}finally{e.target.value='';}
+};
 addEventListener('pagehide',persistResort);addEventListener('beforeunload',persistResort);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)persistResort();});
 $('softShadows').onchange=()=>{renderer.shadowMap.enabled=$('softShadows').checked;renderer.shadowMap.needsUpdate=true;};
 // V3 uses device graphics preferences instead of per-world shadow defaults.
-$('exportResort').onclick=()=>{const legacy={};for(const key of Object.keys(localStorage).filter(k=>k.startsWith('lift-co-pre-v4-20261021:')||k.startsWith('lift-co-before-village-workbench-20261021:')||k.startsWith('lift-co-before-village-20261020:')||k.startsWith('lift-co-pre-station-styles-20261020:')||k.startsWith('lift-co-before-build-operate:')||k.startsWith('lift-co-empty-map-v1:')||k.startsWith('lift-co-pre-v1-backup:')||k.startsWith(SOLO_HOLD_BACKUP_PREFIX)||k.startsWith('lift-co-pre-funitel-20261016:')||k.startsWith('lift-co-pre-v3-20261018:')||k.startsWith('lift-co-pre-next-lifts-20261018:')||k.startsWith('lift-co-pre-solo-integration-20261018:'))){try{legacy[key]=JSON.parse(localStorage.getItem(key));}catch{legacy[key]=localStorage.getItem(key);}}const payload={format:'lift-co-backup',created:new Date().toISOString(),slot:seed,current:resortSnapshot(),drafts:construction.exportDrafts(),legacy};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'})),link=document.createElement('a');link.href=url;link.download='lift-co-upper-snowfields-v4-'+new Date().toISOString().slice(0,10)+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+$('exportResort').onclick=()=>{const legacy={};for(const key of Object.keys(localStorage).filter(k=>k.startsWith('lift-co-set-aside:')||k.startsWith('lift-co-pre-v4-20261021:')||k.startsWith('lift-co-before-village-workbench-20261021:')||k.startsWith('lift-co-before-village-20261020:')||k.startsWith('lift-co-pre-station-styles-20261020:')||k.startsWith('lift-co-before-build-operate:')||k.startsWith('lift-co-empty-map-v1:')||k.startsWith('lift-co-pre-v1-backup:')||k.startsWith(SOLO_HOLD_BACKUP_PREFIX)||k.startsWith('lift-co-pre-funitel-20261016:')||k.startsWith('lift-co-pre-v3-20261018:')||k.startsWith('lift-co-pre-next-lifts-20261018:')||k.startsWith('lift-co-pre-solo-integration-20261018:'))){try{legacy[key]=JSON.parse(localStorage.getItem(key));}catch{legacy[key]=localStorage.getItem(key);}}const payload={format:'lift-co-backup',created:new Date().toISOString(),slot:seed,current:resortSnapshot(),drafts:construction.exportDrafts(),legacy};const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'})),link=document.createElement('a');link.href=url;link.download='lift-co-upper-snowfields-v4-'+new Date().toISOString().slice(0,10)+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 if(savedResort?.uiHidden)requestAnimationFrame(()=>$('toggleInterface').click());
 
-resortTools=window.LiftCoResortTools({THREE,createShuttleModel,forestPrototypes,forestPlacements,rockClearings,scene,camera,controls,renderer,doc:resortDocument,RESORT,lifts,cabins,skiers,routes,terrainService,terrainChunks,terrainY,stationTerrainY:(x,z,key)=>terrainY(x,z,null,key),rawTerrainY,prepareStationGround,createLift,liftFrame,planPoint,stationSettings,history:resortHistory,construction,getSpeed:()=>speed,setSpeed:v=>{speed=v;syncSpeed();},persist:persistResort,select:selectResortLift,selected:()=>selectedLiftIndex,refreshLiftButtons,enterFreeCamera,lightFixtures:towerLightFixtures,walkTo,skierSurfaceY,cabinInterior,updateSkierEquipment,routePoint,makeSkier,leaveSkiTracks,servedRun:()=>served++,canSave:()=>saveBackupsReady,saveDocument:proposal=>{if(!saveBackupsReady)throw Error('Browser save backup unavailable.');localStorage.setItem(SAVE_KEY,JSON.stringify({...resortSnapshot(),...proposal,lifts:proposal.lifts.map(serializeLift)}));},nextTicket:()=>nextTicket++,notice:text=>{$('saveNotice').textContent=text;$('saveNotice').hidden=false;setTimeout(()=>$('saveNotice').hidden=true,5500);}});
+resortTools=window.LiftCoResortTools({THREE,createShuttleModel,forestPrototypes,forestPlacements,rockClearings,scene,camera,controls,renderer,doc:resortDocument,RESORT,lifts,cabins,skiers,routes,terrainService,terrainChunks,terrainY,stationTerrainY:(x,z,key)=>terrainY(x,z,null,key),rawTerrainY,prepareStationGround,createLift,liftFrame,planPoint,stationSettings,history:resortHistory,construction,getSpeed:()=>speed,setSpeed:v=>{speed=v;syncSpeed();},persist:persistResort,select:selectResortLift,selected:()=>selectedLiftIndex,refreshLiftButtons,enterFreeCamera,lightFixtures:towerLightFixtures,walkTo,skierSurfaceY,cabinInterior,updateSkierEquipment,routePoint,makeSkier,leaveSkiTracks,servedRun:()=>served++,canSave:()=>saveBackupsReady,saveDocument:proposal=>{if(!saveBackupsReady)throw Error('Browser save backup unavailable.');localStorage.setItem(SAVE_KEY,JSON.stringify({...resortSnapshot(),...proposal,lifts:proposal.lifts.map(serializeLift)}));},nextTicket:()=>nextTicket++,notice:text=>showNotice(text,5500)});
 const resortInterface=window.LiftCoInterface({stopFlight});
-if(!saveBackupsReady){$('saveNotice').textContent='Saving is paused: the pre-change browser backup could not be created. Download your resort backup, free browser storage, then reload.';$('saveNotice').hidden=false;}
-guestController=window.LiftCoGuestController.create({THREE,camera,controls,canvas:renderer.domElement,scene,lifts,skiers,guests:resortTools.guests,doc:resortDocument,height:terrainY,surface:skierSurfaceY,paths:()=>resortTools.network.routes.filter(r=>resortDocument.paths.some(f=>f.id===r.id)),stationSettings,equipment:updateSkierEquipment,tracks:leaveSkiTracks,enterFreeCamera,blocked:()=>construction.active||resortTools.active||window.LiftCoGraphics.modal,notice:text=>{$('saveNotice').textContent=text;$('saveNotice').hidden=false;setTimeout(()=>$('saveNotice').hidden=true,5000);}});
+if(unloadedNotice)showSaveAlert(unloadedNotice);
+else if(!saveBackupsReady&&!saveHeld)showSaveAlert('Saving is off, because the browser has no room for a safety copy. Download a resort backup now, then free some browser storage and reload.');
+if(saveHeld)askAboutHeldSave();
+guestController=window.LiftCoGuestController.create({THREE,camera,controls,canvas:renderer.domElement,scene,lifts,skiers,guests:resortTools.guests,doc:resortDocument,height:terrainY,surface:skierSurfaceY,paths:()=>resortTools.network.routes.filter(r=>resortDocument.paths.some(f=>f.id===r.id)),stationSettings,equipment:updateSkierEquipment,tracks:leaveSkiTracks,enterFreeCamera,blocked:()=>construction.active||resortTools.active||window.LiftCoGraphics.modal,notice:text=>showNotice(text,5000)});
 liftInspector=window.LiftCoLiftInspector.create({THREE,camera,controls,canvas:renderer.domElement,lifts,skiers,height:terrainY,stationSettings,selected:()=>selectedLiftIndex,select:selectResortLift,enterFreeCamera,speed:()=>speed,building:()=>construction.active||resortTools.active,blocked:()=>construction.active||resortTools.active||guestController?.active||window.LiftCoGraphics.modal||!!document.activeElement?.closest('dialog[open]')||flight.looking||!!document.pointerLockElement,onActive:active=>{$('btnRide').classList.toggle('on',active);$('btnCam').classList.toggle('on',!active);renderer.domElement.style.cursor=active?'grab':'';}});
 window.LiftCoUISettings.init({app,resize:()=>{camera.aspect=app.clientWidth/app.clientHeight;camera.updateProjectionMatrix();renderer.setSize(app.clientWidth,app.clientHeight);}});
-window.LiftCoGraphics.init({THREE,renderer,scene,camera,sun,snow,app,stopFlight,notice:text=>{$('saveNotice').textContent=text;$('saveNotice').hidden=false;setTimeout(()=>$('saveNotice').hidden=true,5000);}});
+window.LiftCoGraphics.init({THREE,renderer,scene,camera,sun,snow,app,stopFlight,notice:text=>showNotice(text,5000)});
 resortInterface.compactGraphics();
 // ---------- main loop ----------
 const clock = new THREE.Clock();
