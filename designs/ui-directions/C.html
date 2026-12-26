@@ -1,0 +1,31 @@
+<!doctype html><meta charset=utf-8><link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600;700;800;900&display=swap" rel=stylesheet><style>
+:root{--o:#f4511e;--y:#ffbe1a;--p:#46143c;--k:#f7a8bd;--w:#fff}
+*{box-sizing:border-box;margin:0}body{width:1600px;height:900px;overflow:hidden;font:600 16px/1.25 Gabarito,sans-serif;color:var(--p);position:relative}
+body.play{background:url(g2.jpg) center/cover}body.edit{background:url(g3.jpg) center/cover}body.play .e,body.edit .p{display:none!important}
+.band{position:absolute;border-style:solid;border-width:0 18px 18px 0;border-color:var(--c);right:0;bottom:0}
+.name{position:absolute;left:34px;top:26px;font-weight:900;font-size:58px;line-height:.86;letter-spacing:-1.500px;color:var(--p)}
+.cnt{position:absolute;left:36px;top:142px;display:flex;gap:20px;font-size:17px}.cnt b{font-weight:900;font-size:24px;margin-right:5px;vertical-align:-1px}
+.dock{position:absolute;left:0;bottom:0;display:flex;align-items:flex-end;height:118px}.dock div{height:104px;width:128px;display:grid;place-items:center;align-content:center;gap:5px;font-weight:800;font-size:17px;color:var(--p)}
+.dock div:nth-child(1){background:var(--o);color:#fff;height:128px;border-radius:0 64px 0 0;width:150px}.dock div:nth-child(2){background:var(--y)}.dock div:nth-child(3){background:var(--k)}.dock div:nth-child(4){background:var(--p);color:#fff;border-radius:0 52px 0 0}
+.card{position:absolute;right:0;top:0;bottom:0;width:372px;background:var(--o);color:#fff;border-radius:92px 0 0 0;overflow:hidden;box-shadow:-18px -0px 0 var(--y),-36px 0 0 var(--k),-54px 0 0 var(--p)}
+.card.p,.card.e{border-radius:120px 0 0 0;box-shadow:-16px 0 0 0 var(--y),-32px 0 0 0 var(--k),-48px 0 0 0 var(--p)}
+.hero{height:236px;position:relative}.hero svg{position:absolute;right:-26px;top:-30px}.card h1{font-weight:900;font-size:50px;line-height:.9;letter-spacing:-1.300px;padding:0 30px}.sub{padding:7px 30px 0;font-size:18px;font-weight:600}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);padding:20px 30px 18px}.nums b{display:block;font-weight:900;font-size:40px;line-height:1;letter-spacing:-1px}.nums span{font-size:16px}
+.b{display:flex;gap:10px;padding:0 30px;margin-bottom:10px}.b div{flex:1;height:54px;border-radius:27px;background:#fff;color:var(--p);display:flex;gap:9px;align-items:center;justify-content:center;font-weight:800;font-size:18px}.b .d{background:var(--p);color:#fff}.b .yy{background:var(--y)}
+.others{position:absolute;left:0;right:0;bottom:0;background:#fff;color:var(--p);padding:14px 30px 16px}.others div{display:flex;align-items:center;gap:12px;height:44px;font-weight:800;font-size:19px}.others small{margin-left:auto;font-size:15px;font-weight:600}.others .new{color:var(--o)}
+.time{position:absolute;right:452px;top:26px;display:flex;gap:6px}.time div{width:54px;height:54px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--p)}.time .k{background:var(--p);color:var(--y)}
+.f{padding:0 30px 13px}.f p{display:flex;justify-content:space-between;font-size:17px;align-items:baseline}.f p b{font-weight:900;font-size:25px}.sl{height:14px;border-radius:7px;background:#ffffff59;position:relative;margin-top:9px}.sl:before{content:"";position:absolute;inset:0 45% 0 0;border-radius:7px;background:#fff}.sl:after{content:"";position:absolute;left:51%;top:-8px;width:30px;height:30px;border-radius:50%;background:var(--y)}
+.prof{position:absolute;left:0;right:420px;bottom:0;height:232px;background:var(--k);border-radius:0 116px 0 0;overflow:hidden;box-shadow:0 -14px 0 var(--y),0 -28px 0 var(--p)}.prof{border-radius:0}.prof h3{position:absolute;left:34px;top:16px;font-size:26px;font-weight:900;letter-spacing:-.5px}.prof em{position:absolute;right:30px;top:22px;font-style:normal;font-size:16px}
+.chips{display:flex;gap:8px;padding:16px 30px 20px}.chips div{height:44px;border-radius:22px;padding:0 16px;display:flex;align-items:center;background:#ffffff2e;font-weight:800;font-size:17px}.chips .k{background:var(--y);color:var(--p)}
+</style><body>
+<div class=name>Upper<br>Snowfields</div><div class=cnt><span><b>18</b>skiers</span><span><b>6</b>riding</span><span><b>42</b>runs</span></div>
+<div class=time><div>{pause:22}</div><div class=k>{play:22}</div><div>{fast:22}</div></div>
+<div class="dock p"><div>{gondola:48}Lifts</div><div>{skier:42}Pistes</div><div>{chalet:42}Village</div><div>{sun:40}Resort</div></div>
+<div class="card p"><div class=hero>{gondola:276}</div><h1>Rocharbois</h1><div class=sub>4-seat gondola, 320 m, open</div><div class=nums><div><b>9</b><span>queueing</span></div><div><b>6</b><span>riding</span></div><div><b>7.8</b><span>m/s</span></div></div>
+<div class=b><div>{eye:22}Ride</div><div>{pen:20}Edit</div></div><div class=b><div>{gear:20}Operate</div><div class=d>{pause:19}Stop</div></div>
+<div class=others><div>{chair:28}Grand Couloir<small>Open</small></div><div>{gondola:28}Princesse<small>Closed</small></div><div>{chair:28}Vieux Chalet<small>Open</small></div><div class=new>{tower:28}Build a new lift</div></div></div>
+<div class="card e"><div class=hero style="height:150px">{tower:210}</div><h1>Tower 4</h1><div class=sub>Rocharbois, 4-seat gondola</div><div class=chips><div>Start</div><div>End</div><div class=k>Towers</div><div>Type</div></div>
+<div class=f><p>Height above snow <b>19 m</b></p><div class=sl></div></div><div class=f><p>Along the line <b>208 m</b></p><div class=sl></div></div><div class=f><p>Cable sag <b>0.55</b></p><div class=sl></div></div>
+<div style="position:absolute;bottom:22px;left:0;right:0"><div class=b><div>{undo:20}Undo</div><div>Cancel</div></div><div class=b style="margin:0"><div class=yy style="height:66px;border-radius:33px;font-size:22px;font-weight:900">Build and open</div></div></div></div>
+<div class="prof e"><h3>Line profile</h3><em>Drag a tower to change its height</em><div style="position:absolute;bottom:0" data-w=1180 data-h=196 data-profile='{"sel":4,"b":20,"ground":"#fff","edge":"#fff","ink":"#46143c","tower":"#46143c","tw":6,"rope":"#46143c","rw":4,"station":"#f4511e","dot":"#46143c","hot":"#f4511e","dotline":"#f7a8bd"}'></div></div>
+<script>document.body.className=location.hash.slice(1)||'play'</script><script src=common.js></script>
