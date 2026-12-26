@@ -63,6 +63,15 @@ input[type=range]::-moz-range-thumb{width:16px;height:25px;border:1px solid var(
 .row>button{flex:1}
 .spread{justify-content:space-between}
 .field{display:grid;gap:4px}
+.field:has(>select[hidden]){display:none}
+.row>button,.lift-removal button{white-space:nowrap;padding-inline:8px}
+.inline-field{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.row>select{flex:1;min-width:0}
+.row>select+button{flex:none}
+#seedForm button{flex:none;white-space:nowrap}
+#featureSign{text-transform:capitalize}
+.icon-key{flex:none!important;padding:0 11px}
+.icon-key>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .small{font-size:14px;font-weight:500;color:var(--soft)}
 .small:empty,#buildMessage:empty,#transferStatus:empty,#pisteStatus:empty,#pistePlantHint:empty,#shuttleStats:empty,#buildingBeds:empty,#villageDescription:empty,#routeSummary:empty{display:none}
 .bad{color:#9a1408!important}
@@ -88,7 +97,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:25px;border:1px solid var(
 .desk-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:0 120px 0 20px}
 .workspace-tabs{display:flex;align-items:flex-end;gap:3px}
 .workspace-tabs button,.workspace-tabs button.on,.desk-task{min-height:46px;padding:0 18px 0 14px;gap:9px;border:0;border-radius:6px 6px 0 0;background:var(--steel-lo);color:var(--ink);font-size:16px;box-shadow:inset 0 1px 0 #c0cac4;transform:none!important}
-.workspace-tabs button.on,.desk-task{min-height:52px;background:var(--steel-hi)!important;box-shadow:inset 0 2px 0 #e9efeb}
+.workspace-tabs button.on,.desk-task{min-height:52px;background:var(--steel-hi)!important;color:var(--ink)!important;box-shadow:inset 0 2px 0 #e9efeb}
 @media(hover:hover){.workspace-tabs button:not(.on):hover{background:#a3aea8}}
 .desk-task{display:flex;align-items:center;padding:0 20px}
 .desk-task h2{font-size:18px;font-weight:800}
@@ -114,11 +123,11 @@ input[type=range]::-moz-range-thumb{width:16px;height:25px;border:1px solid var(
 #workspace-lines{grid-template-columns:326px minmax(0,1fr) auto}
 .no-lifts #workspace-lines{grid-template-columns:326px minmax(0,1fr)}
 .bay-select{gap:8px}
-#liftStats,#featureList{display:flex;flex-direction:column;gap:7px;flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--edge) transparent;padding:3px 4px 6px 3px}
+#liftStats,#featureList{display:flex;flex-direction:column;gap:4px;flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--edge) transparent;padding:1px 4px 4px 3px}
 .lift-key,.route-key{min-height:42px;padding:0;gap:11px;background:none!important;border:0;box-shadow:none!important;transform:none!important;flex:none}
 .key-face{flex:1;min-width:0;height:39px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px;border:1px solid var(--face-edge);border-radius:5px;background:var(--face);box-shadow:inset 0 1px 0 #fff,0 3px 0 var(--face-edge);font-size:16px}
-.key-face b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.key-face small{font-size:14px;font-weight:500;color:#4b5751;white-space:nowrap}
+.key-face b{flex:0 0 auto;max-width:100%;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.key-face small{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:500;color:#4b5751;white-space:nowrap}
 @media(hover:hover){button:hover>.key-face{background:#f3f6f4}}
 :is(.lift-key.selected,.build-steps .active)>.key-face{background:var(--plate);border-color:#000;color:#fff;box-shadow:inset 0 2px 5px #000,0 1px 0 var(--shine);transform:translateY(2px)}
 .lift-key.selected small{color:#b9c6bf}
@@ -139,8 +148,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:25px;border:1px solid var(
 .meters dd{font-size:23px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
 .empty-network{display:flex;flex-direction:column;align-items:flex-start;gap:16px;margin:auto 0}
 .no-lifts :is(#deskGlass,.meters,#deskLiftType){display:none}
-.bay-controls{justify-content:space-between;padding:14px 24px;width:404px}
-.push-row{display:flex;justify-content:space-between;align-items:flex-end}
+.bay-controls{justify-content:space-between;padding:14px 22px;width:418px}
+.push-row{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
 .push-cell{display:grid;justify-items:center;gap:7px}
 .push{width:84px;height:84px;padding:0;border:7px solid #e4e9e6;border-radius:50%;color:#fff;box-shadow:0 0 0 1px var(--edge),0 5px 10px #1b242055;filter:saturate(.55) brightness(.78)}
 .push.run,.push.run:hover:not(:disabled){background:radial-gradient(circle at 40% 30%,#4fd886,#0f8a43 70%)}
@@ -157,7 +166,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:25px;border:1px solid var(
 .dial input[type=range]{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
 .dial:focus-within{outline:3px solid var(--focus);outline-offset:3px}
 #opSpeedValue{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
-.push-cell:last-child{grid-template-columns:auto auto;column-gap:10px}
+.push-cell:last-child{grid-template-columns:auto auto;column-gap:8px}
 .push-cell:last-child .dial{grid-column:1/-1}
 .fleet-row{display:grid;grid-template-columns:auto auto minmax(64px,1fr);gap:10px;align-items:end}
 .fleet-row label{display:grid;gap:4px;font-size:13px;white-space:nowrap}
@@ -170,8 +179,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:25px;border:1px solid var(
 .route-key .run-dot{width:22px;height:22px;border:2px solid #fff;box-shadow:0 0 0 1px var(--edge)}
 .route-key.closed .key-face b{color:#4b5751}
 #featureList:empty::before{content:"No pistes yet";font-weight:500;color:var(--soft)}
-.tool-menu,.connection-tools{display:grid;grid-template-columns:repeat(4,minmax(110px,170px));gap:12px;flex:1;min-height:0}
-.tool-key{flex-direction:column;gap:12px;min-height:92px;max-height:170px;padding:12px 10px;font-size:16px;text-align:center}
+.tool-menu,.connection-tools{display:grid;grid-template-columns:repeat(4,minmax(110px,1fr));gap:12px;flex:1;min-height:0}
+.tool-key{flex-direction:column;gap:12px;min-height:92px;padding:12px 10px;font-size:16px;text-align:center}
 .bay-tools{flex-direction:row;gap:20px}
 #transferEditor{flex:0 0 300px;display:flex;flex-direction:column;gap:7px;overflow:auto}
 #transferEditor h2{font-size:20px}
@@ -179,6 +188,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:25px;border:1px solid var(
 .terrain-edit #workspace-terrain{grid-template-columns:252px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
 .terrain-edit .bay-tools{grid-area:1/1;height:auto;padding:14px 16px 0;overflow:visible}
 .terrain-edit .bay-routes{grid-area:2/1;padding:8px 13px 10px;border:0;box-shadow:none}
+.terrain-edit .route-key:not(.closed) small{display:none}
 .terrain-edit .bay-work{display:block;grid-area:1/2/3/3}
 .terrain-edit .tool-menu{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .terrain-edit .tool-menu .tool-key{min-height:42px;padding:0}
@@ -186,10 +196,13 @@ input[type=range]::-moz-range-thumb{width:16px;height:25px;border:1px solid var(
 .terrain-edit .tool-menu .tool-key .pic{width:24px;height:24px}
 .terrain-edit #transferEditor{position:absolute;left:16px;bottom:calc(100% + 60px);width:320px;padding:16px;border-radius:7px;background:var(--steel-hi);box-shadow:0 0 0 1px var(--edge),0 16px 40px #1b242059;z-index:3}
 #pisteWorkbench,#earthEditor{display:grid;height:100%;grid-template-columns:repeat(3,minmax(0,1fr))}
+#earthEditor{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,.95fr)}
+#pisteWorkbench .bay{padding-block:13px;gap:8px}
+.piste-section:has(>.piste-difficulties)>.field-name{display:none}
 #earthEditor.automatic-piste-editor{display:none}
 #earthEditor{position:relative}
-.piste-ends{display:grid;gap:8px}
-.piste-ends button{justify-content:flex-start;min-height:46px;text-align:left}
+.piste-ends{display:grid;gap:7px}
+.piste-ends button{justify-content:flex-start;min-height:42px;text-align:left}
 .piste-ends b{display:grid;place-items:center;width:28px;height:28px;border-radius:4px;background:var(--plate);color:#fff;flex:none}
 .piste-ends .choosing b{background:var(--warn);color:var(--ink)}
 .piste-ends span{min-width:0;display:grid}
@@ -209,10 +222,12 @@ input[type=range]::-moz-range-thumb{width:16px;height:25px;border:1px solid var(
 .piste-plant-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .choosing{background:var(--plate)!important;border-color:#000;color:#fff;box-shadow:inset 0 2px 5px #000,0 1px 0 var(--shine);transform:translateY(2px)}
 .mode-keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.mode-keys button{min-height:36px;padding:0 6px;font-size:14px}
+.mode-keys button{min-height:36px;padding:0 4px;white-space:nowrap;font-size:14px}
 #brushSettings{display:grid;grid-template-columns:1fr auto;align-items:center}
-#brushSettings input{grid-column:1/-1}
-#routeSettings,#pointSettings{display:flex;flex-direction:column;gap:7px}
+#brushSettings input,label[for=brushStrength]{grid-column:1/-1}
+#brushRadiusValue{grid-area:1/2;font-weight:800}
+#routeSettings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px}
+.route-column,#pointSettings{display:flex;flex-direction:column;gap:7px;min-width:0}
 #pointSettings{padding-top:9px;border-top:1px solid var(--seam)}
 
 /* ---- construction bay */
@@ -221,11 +236,12 @@ input[type=range]::-moz-range-thumb{width:16px;height:25px;border:1px solid var(
 .construction-help{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:500;color:var(--soft)}
 .construction-dot,#constructionKeys{display:none}
 #constructionHint{flex:1 1 100%;min-height:20px}
+#constructionHint:empty{display:none}
 .construction-history{display:flex;gap:8px;width:100%;order:2}
 .construction-history button{flex:1}
 .construction-footer{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0}
 .construction-footer>div:first-child{flex:1;min-height:40px;overflow:auto;scrollbar-width:thin}
-.construction-footer strong{display:block;font-size:20px;font-weight:800;line-height:1.15}
+#constructionTitle{flex:none;display:block;font-size:20px;font-weight:800;line-height:1.15}
 .construction-footer small{display:block;margin-top:4px;font-size:14px;font-weight:500;line-height:1.35}
 .construction-buttons,.finish-row{display:grid;grid-template-columns:1fr 1.7fr;gap:10px;padding-bottom:5px}
 .construction-buttons button,.finish-row button{min-height:48px;font-size:16px}
@@ -276,10 +292,13 @@ input[type=range]::-moz-range-thumb{width:16px;height:25px;border:1px solid var(
 .save-keys button{width:100%}
 
 /* ---- line construction */
-#buildPanel{grid-template-columns:286px minmax(240px,1fr) 300px 296px}
-.build-steps{display:grid;gap:5px}
-.build-steps button,.build-steps button.active{min-height:38px;padding:0;gap:11px;border:0;background:none!important;box-shadow:none!important;transform:none!important;color:var(--ink)}
-.build-steps .key-face{height:35px;font-size:15px}
+#buildPanel{grid-template-columns:270px minmax(240px,1fr) 430px 292px}
+#buildPanel .bay{padding-block:13px;gap:7px}
+#buildHistory button{min-width:0;padding:0 6px;gap:5px;font-size:14px}
+.build-steps{display:grid;gap:4px}
+.build-steps button,.build-steps button.active{min-height:36px;padding:0;gap:11px;border:0;background:none!important;box-shadow:none!important;transform:none!important;color:var(--ink)}
+.build-steps .key-face{height:33px;font-size:15px}
+.build-steps .placed .lamp{background:radial-gradient(circle at 38% 32%,#d8ffe4,#22b45a 45%,#0a6b32)}
 .build-steps .active .lamp{background:radial-gradient(circle at 38% 32%,#fffbe0,#ffcb2e 40%,#c98d00);box-shadow:0 0 10px #ffcb2e99,0 1px 0 var(--shine)}
 #buildPanel .field select,#buildPanel .field input{height:34px}
 #buildLength{font-size:17px;font-weight:700!important;color:var(--ink)!important}
@@ -297,10 +316,19 @@ input[type=range]::-moz-range-thumb{width:16px;height:25px;border:1px solid var(
 .pane-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:none}
 .pane-keys button{padding:0 6px;min-height:36px;font-size:14px}
 .pane{display:flex;flex-direction:column;gap:8px;padding-top:4px}
-.pane .panel-section,#towerInspector,#towerLean,#stationControls,#arrivalControls,#stationStyleControls{display:grid;gap:7px}
+.tower-column,.pane .panel-section,#towerLean,#stationControls,#arrivalControls,#stationStyleControls{display:grid;gap:7px}
 .pane .spread>span{font-weight:800}
+#towerInspector{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.tower-column{align-content:start;min-width:0}
+.tower-column .row{gap:7px}
+.tower-column button{padding:0 6px;min-height:34px;font-size:14px}
+.tower-column input[type=range]{height:26px}
+#stationControls{grid-template-columns:1fr 1fr}
+#stationControls>*{grid-column:1/-1}
+#stationControls>label[for=stationElevation]{grid-area:1/1}#stationElevation{grid-area:2/1}
+#stationControls>label[for=stationFoundation]{grid-area:1/2}#stationFoundation{grid-area:2/2}
 .height-input{display:flex;align-items:center;gap:6px}
-.height-input input{width:88px!important;height:32px!important;font-weight:700}
+.height-input input{width:72px!important;height:32px!important;font-weight:700}
 .build-report{flex:1;min-height:40px;overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:500}
 #buildHelp{font-size:17px;font-weight:700;color:var(--ink)}
 #buildConflictList{display:grid;gap:6px}
@@ -370,10 +398,26 @@ dialog h2{font-size:26px;font-weight:800;line-height:1.15}
 @container ui (max-width:1480px){
  #workspace-lines{grid-template-columns:270px minmax(0,1fr) auto}
  .bay-controls{width:388px;padding-inline:16px}
+ .lift-key small,.route-key:not(.closed) small{display:none}
  .key-face small{font-size:13px}
- #buildPanel{grid-template-columns:240px minmax(220px,1fr) 268px 264px}
+ .piste-difficulties{gap:4px}
+ .piste-difficulties button{padding:0 2px;gap:5px;font-size:13px}
+ .piste-difficulties i{flex:none;width:10px;height:10px}
+ .terrain-edit #workspace-terrain{grid-template-columns:232px minmax(0,1fr)}
+ #earthEditor{grid-template-columns:minmax(0,.95fr) minmax(0,1.9fr) minmax(0,.95fr)}
+ #earthEditor .bay{padding-inline:14px}
+ #routeSettings{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ .route-column .row{flex-wrap:wrap}
+ .mode-keys{gap:6px}
+ .mode-keys button{padding:0;font-size:13px}
+ .bay-list button.primary,#btnBuild{padding-inline:10px;white-space:nowrap}
+ #buildPanel{grid-template-columns:226px minmax(220px,1fr) 350px 248px}
+ #towerInspector{gap:14px}
  #profileLegend{display:none}
- #villageDock{flex-basis:290px}
+ #villageDock{flex-basis:270px}
+ #pisteWorkbench .bay{padding-inline:14px}
+ #pisteWorkbench .row{gap:6px}
+ #pisteWorkbench .row>button,.piste-plant-tools button{padding-inline:6px;font-size:14px;white-space:nowrap}
  .desk-tools button:not(#btnCam):not(#btnHome)>.pic{display:none}
 }
 @container ui (max-width:1180px){
@@ -385,9 +429,17 @@ dialog h2{font-size:26px;font-weight:800;line-height:1.15}
  .desk-tools .pic{display:none!important}
  .workspace-tabs button{padding:0 12px 0 10px}
  .ability-counts{display:none!important}
- #villageCatalog{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
- .village-inventory{grid-column:1/-1;border-left:0;height:auto!important}
- #villageCatalog{overflow:auto;grid-auto-rows:min-content}
+ .desk-tools button{white-space:nowrap}
+ #buildPanel{grid-template-columns:200px minmax(170px,1fr) 330px 232px}
+ #buildPanel .bay{padding-inline:12px}
+ .finish-row button{padding:0 8px}
+ #villageDock{flex-basis:240px}
+ .terrain-edit #workspace-terrain{grid-template-columns:206px minmax(0,1fr)}
+ .terrain-edit .bay-work{overflow:auto hidden;scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
+ #pisteWorkbench{min-width:800px}
+ .build-steps .key-face{font-size:14px;padding:0 9px;white-space:nowrap}
+ #earthEditor{min-width:810px}
+ #villageCatalog{grid-template-columns:minmax(380px,1.4fr) minmax(250px,1fr) 230px;overflow:auto hidden}
 }
 /* Narrow screens: the bays stack and the desk itself scrolls. */
 @container ui (max-width:900px){
@@ -402,6 +454,8 @@ dialog h2{font-size:26px;font-weight:800;line-height:1.15}
  #villagePanel,.bay-tools{flex-direction:column}
  .bay,#villageDock,.bay+.bay{overflow:visible;border-left:0;box-shadow:none;border-bottom:1px solid var(--seam)}
  .bay-controls{width:auto}
+ #pisteWorkbench,#earthEditor{min-width:0}
+ .terrain-edit .bay-work,#villageCatalog{overflow:visible}
  .bay-line .glass,#buildProfile{flex:none;height:150px}
  .village-catalog{display:grid!important}
  .building-art{height:90px;flex:none}

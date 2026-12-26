@@ -3,7 +3,8 @@
    Existing control ids and their handlers stay with the modules that own them. */
 window.LiftCoInterface=(()=>{
  'use strict';
- const $=id=>document.getElementById(id),icon=(name,size=18)=>window.LiftCoIcons.svg(name,size),SVG='http://www.w3.org/2000/svg';
+ // While the desk is assembled, moved controls are briefly outside the page.
+ const known=new Map(),$=id=>document.getElementById(id)||known.get(id)||null,icon=(name,size=18)=>window.LiftCoIcons.svg(name,size),SVG='http://www.w3.org/2000/svg';
  const make=(tag,className='',...children)=>{const node=document.createElement(tag);if(className)node.className=className;node.append(...children.filter(Boolean));return node;};
  const parse=markup=>{const t=document.createElement('template');t.innerHTML=markup.trim();return t.content.firstElementChild;};
  const setText=(node,value)=>{if(node&&node.textContent!==value)node.textContent=value;};
@@ -27,6 +28,7 @@ window.LiftCoInterface=(()=>{
  function face(id,picture,label,...classes){const b=$(id);if(!b)return null;b.innerHTML=icon(picture)+'<span></span>';b.lastElementChild.textContent=label;b.classList.add(...classes);return b;}
 
  function create(ctx={}){
+  for(const node of document.querySelectorAll('[id]'))known.set(node.id,node);
   const panel=$('resortPanel'),tools=panel.querySelector('.resort-tools'),desk=document.querySelector('#hud .desk-panel'),names=['lines','village','terrain','resort'];
   const pane=(name,...bays)=>{const node=make('div','workspace',...bays);node.id='workspace-'+name;node.hidden=name!=='lines';return node;};
 
@@ -72,7 +74,7 @@ window.LiftCoInterface=(()=>{
   const stats=$('opStats');stats.className='visually-hidden';const hiddenRun=$('opRun');hiddenRun.hidden=true;
   count.firstChild.textContent='Cabins or chairs';spacing.firstChild.textContent='Spacing, m';
   operations.className='bay bay-controls';operations.setAttribute('aria-label','Lift controls');
-  operations.replaceChildren(make('div','push-row',cell(runKey,plate('Run')),cell(stopKey,plate('Stop')),cell(dial,$('opSpeedValue'),plate('Cable speed'))),make('div','fleet-row',make('div','boarding',make('i','lamp'),boarding),count,spacing),hiddenRun,stats);
+  operations.replaceChildren(make('div','push-row',cell(runKey,plate('Run')),cell(stopKey,plate('Stop')),cell(dial,$('opSpeedValue'),plate('Speed'))),make('div','fleet-row',make('div','boarding',make('i','lamp'),boarding),count,spacing),hiddenRun,stats);
   const boardingLamp=operations.querySelector('.boarding .lamp');
   const selected=()=>ctx.lifts?.[ctx.selected?.()];
   // One recorded action switches the lift, so both buttons share it.
@@ -99,11 +101,11 @@ window.LiftCoInterface=(()=>{
 
   function arrangePiste(){
    const root=$('pisteWorkbench'),q=s=>root.querySelector(s),difficulty=q('.piste-difficulties').closest('.piste-section');
-   const name=make('div','field',q('label[for=pisteName]'),$('pisteName')),actions=make('div','row',$('pisteRegenerate'),$('pisteOpen'));
-   const ends=make('div','bay',$('pisteProposalPicker'),q('.piste-ends'),q('label[for=pisteEndpoint]'),$('pisteEndpoint'),$('pisteSwap'));
-   const grade=make('div','bay',difficulty,q('.piste-preview'),name,actions,q('.piste-test'),$('pisteDelete'));
-   const extras=make('div','bay',q('.piste-passages'),q('.piste-nature'));
-   root.replaceChildren(ends,grade,extras);face('pisteDelete','bin','Delete piste','danger');
+   const name=make('div','inline-field',q('label[for=pisteName]'),$('pisteName')),actions=make('div','row',$('pisteRegenerate'),$('pisteOpen'),$('pisteDelete'));
+   const ends=make('div','bay',$('pisteProposalPicker'),q('.piste-ends'),make('div','field',q('label[for=pisteEndpoint]'),make('div','row',$('pisteEndpoint'),$('pisteSwap'))));
+   const nature=q('.piste-nature'),density=make('div','row',$('pisteNatureDensity'),$('pisteShuffleNature')),shuffleRow=nature.querySelector(':scope > .row');nature.querySelector('label').after(density);shuffleRow?.remove();
+   const grade=make('div','bay',difficulty,q('.piste-preview'),name,actions),extras=make('div','bay',q('.piste-passages'),nature,q('.piste-test'));
+   root.replaceChildren(ends,grade,extras);face('pisteDelete','bin','Delete piste','danger','icon-key').title='Delete piste';$('pisteSwap').textContent='Swap';$('pisteSwap').title='Swap departure and arrival';
   }
   function arrangeEarth(){
    const root=$('earthEditor'),select=$('earthTool'),label=root.querySelector('label[for=earthTool]'),after=(id,cls)=>{const n=$(id).nextElementSibling;return n?.classList.contains(cls)?n:null;};
@@ -112,11 +114,13 @@ window.LiftCoInterface=(()=>{
    modes.onclick=e=>{const b=e.target.closest('[data-earth-mode]');if(!b)return;select.value=b.dataset.earthMode;select.dispatchEvent(new Event('change',{bubbles:true}));syncModes();};
    label.className=select.className='visually-hidden';select.tabIndex=-1;label.setAttribute('aria-hidden','true');select.setAttribute('aria-hidden','true');
    const liftRow=after('pendingLift','row');
-   const first=make('div','bay',modes,label,select,$('brushSettings')),middle=make('div','bay',$('routeSettings'));
+   const first=make('div','bay',modes,label,select),route=$('routeSettings'),pair=(id,node=$(id))=>make('div','field',route.querySelector('label[for='+id+']'),node);
+   const basics=make('div','route-column',pair('featureName'),pair('featureWidth'),pair('featureSign'),$('featureSurface')),details=make('div','route-column',$('featureOpen').parentElement,$('featureReverse'),$('featureTestLabel'),$('featureReport'),$('routeHint'),$('pointSettings'));
+   route.replaceChildren(basics,details);const middle=make('div','bay',$('brushSettings'),route);
    const last=make('div','bay',root.querySelector('label[for=pendingFeature]'),$('pendingFeature'),$('switchPendingFeature'),root.querySelector('label[for=pendingLift]'),$('pendingLift'),liftRow);
    // The construction bay repeats these: conflicts, undo, cancel and apply.
    const legacy=make('div','visually-hidden',$('earthHeading'),$('earthConflicts'),$('earthUndo').parentElement,$('earthCancel').parentElement);legacy.setAttribute('aria-hidden','true');legacy.inert=true;
-   root.replaceChildren(first,middle,last,legacy);face('featureDelete','bin','Delete route','danger');face('pointDelete','bin','Delete point','danger');
+   root.replaceChildren(first,middle,last,legacy);face('featureDelete','bin','Delete','danger');face('pointDelete','bin','Delete point','danger');
   }
   function syncModes(){const value=$('earthTool').value;for(const b of $('earthEditor').querySelectorAll('[data-earth-mode]')){const on=b.dataset.earthMode===value;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));}}
 
@@ -150,7 +154,10 @@ window.LiftCoInterface=(()=>{
    for(const [key,label]of [['tower','Tower'],['stations','Stations'],['cable','Cable']]){const b=make('button');b.type='button';b.dataset.pane=key;b.textContent=label;paneKeys.append(b);}
    paneKeys.onclick=e=>{const b=e.target.closest('[data-pane]');if(b)showPane(b.dataset.pane);};
    const inspect=make('section','bay bay-inspect',paneKeys,...Object.values(inspectPanes));
-   $('buildHistory').append($('buildReset'));face('buildUndo','undo','Undo');face('buildRedo','redo','Redo');face('removeTower','bin','Delete tower','danger');
+   const tower=$('towerInspector'),rows=[...tower.querySelectorAll(':scope > .row')],rowOf=id=>rows.find(r=>r.contains($(id)));
+   tower.replaceChildren(make('div','tower-column',rowOf('towerHeight')||rowOf('towerHeightNumber'),$('towerHeight'),rowOf('towerDistance'),$('towerPosition'),$('towerType')),make('div','tower-column',$('towerLean'),rowOf('focusTower'),rowOf('copyTower')));
+   $('copyTower').textContent='Copy';$('copyTower').title='Copy tower height and tilt';$('pasteTower').textContent='Paste';$('pasteTower').title='Paste tower height and tilt';$('focusTower').textContent='Focus';$('resetTowerLean').textContent='Upright';$('resetTowerLean').title='Reset the column upright';
+   $('buildHistory').append($('buildReset'));face('buildUndo','undo','Undo');face('buildRedo','redo','Redo');face('removeTower','bin','Delete','danger');
    const report=make('div','build-report',$('buildHelp'),$('elevationGuide'),$('levelLift'),$('levelLiftStatus'),$('transferClearanceHelp'),$('buildClearance'),conflicts,$('buildMessage'));
    const finish=make('section','bay bay-build',report,$('buildHistory'),draftRow,make('div','finish-row',$('cancelBuild'),$('openLine')));
    root.replaceChildren(setup,profile,inspect,finish);showPane('tower');
@@ -164,13 +171,13 @@ window.LiftCoInterface=(()=>{
   compactHelp();new MutationObserver(compactHelp).observe(buildHelp,{childList:true,characterData:true,subtree:true});
   const draftStatus=$('liftDraftStatus');if(draftStatus){const sync=()=>draftStatus.hidden=/^(An unfinished lift|Draft saved on this device)/.test(draftStatus.textContent);sync();new MutationObserver(sync).observe(draftStatus,{childList:true,characterData:true,subtree:true});}
   for(const id of ['stationStyleHelp','transferClearanceHelp'])if($(id))$(id).hidden=true;
-  face('discardLiftDraft','bin','Delete draft','danger');
+  face('discardLiftDraft','bin','Delete','danger');
 
   // ---------- the construction bay shares the desk with whichever tab is open
-  const dock=$('villageDock');dock.classList.add('bay');desk.append(dock);face('villageUndo','undo','Undo');face('villageRedo','redo','Redo');
-  function view(name){if(!names.includes(name))return;for(const key of names)$('workspace-'+key).hidden=key!==name;for(const b of nav.children){const on=b.dataset.view===name;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));}document.dispatchEvent(new CustomEvent('liftco-workspace-changed',{detail:name}));}
+  const dock=$('villageDock');dock.classList.add('bay');desk.append(dock);dock.prepend($('constructionTitle'));face('villageUndo','undo','Undo');face('villageRedo','redo','Redo');
+  function view(name){if(!names.includes(name))return;desk.scrollTop=0;for(const key of names)$('workspace-'+key).hidden=key!==name;for(const b of nav.children){const on=b.dataset.view===name;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));}document.dispatchEvent(new CustomEvent('liftco-workspace-changed',{detail:name}));}
   document.addEventListener('liftco-workspace',e=>view(e.detail));nav.onclick=e=>{const b=e.target.closest('button[data-view]');if(b)view(b.dataset.view);};
-  for(const id of ['editTerrain','newPiste','newPath','newTransfer'])$(id).addEventListener('click',()=>view('terrain'));$('btnBuild').addEventListener('click',()=>view('lines'));
+  for(const id of ['editTerrain','newPiste','newPath','newTransfer'])$(id).addEventListener('click',()=>view('terrain'));for(const id of ['btnBuild','btnEdit'])$(id).addEventListener('click',()=>view('lines'));
   const building=()=>document.body.classList.contains('building'),syncTask=()=>{const on=building();nav.hidden=on;$('deskTask').hidden=!on;};
   syncTask();new MutationObserver(syncTask).observe(document.body,{attributes:true,attributeFilter:['class']});
 
@@ -196,14 +203,14 @@ window.LiftCoInterface=(()=>{
    const stations=[[0,'A'],...(path.midDistance!==null?[[path.midDistance,'M']]:[]),[path.length,'B']];
    svg.setAttribute('viewBox','0 0 '+W+' '+H);
    svg.innerHTML='<path d="'+outline+'L'+x(path.length)+' '+H+'L'+x(0)+' '+H+'Z" fill="#c9d3bf"/><path d="'+outline+'" fill="none" stroke="#6d7c66" stroke-width="1.5"/>'+towers.map(t=>'<path d="M'+point(t.d,t.foot)+'L'+point(t.d,t.head,-7)+'" stroke="#7c8a82" stroke-width="4"/><path d="M'+(x(t.d)-8).toFixed(1)+' '+(y(t.head)-5).toFixed(1)+'h16" stroke="#48534d" stroke-width="3"/>').join('')+'<path d="'+strand(-5)+'" fill="none" stroke="#1b2420" stroke-width="1.5"/><path d="'+strand(5)+'" fill="none" stroke="#1b2420" stroke-width="1.5"/><g class="carriers"></g>'+stations.map(s=>station(...s)).join('');
-   Object.assign(diagram,{lift,w:W,h:H,x,rope,path,group:svg.querySelector('.carriers'),marks:[]});
+   Object.assign(diagram,{lift,w:W,h:H,x,rope,path,group:svg.querySelector('.carriers'),marks:[],stops:stations.map(s=>s[0])});
    setText(liftType,kind(lift)+', '+Math.round(path.length)+' m');return true;
   }
   function drawDiagram(lift){
    if(!layoutDiagram(lift))return;position??=new window.LiftCoThree.Vector3();const carriers=lift.cabins.filter(c=>!c.cameraOnly);
    while(diagram.marks.length<carriers.length){const r=document.createElementNS(SVG,'rect');for(const [k,v]of [['x',-6],['y',-6],['width',12],['height',12],['rx',3]])r.setAttribute(k,v);diagram.group.append(r);diagram.marks.push(r);}
    while(diagram.marks.length>carriers.length)diagram.marks.pop().remove();
-   carriers.forEach((c,i)=>{c.g.getWorldPosition(position);const at=diagram.path.project(position.x,position.z),mark=diagram.marks[i];mark.setAttribute('transform','translate('+diagram.x(at.distance).toFixed(1)+' '+(diagram.rope(at.distance)+(at.lateral<0?-10:10)).toFixed(1)+')');mark.classList.toggle('full',!!c.riders?.some(Boolean));});
+   carriers.forEach((c,i)=>{c.g.getWorldPosition(position);const at=diagram.path.project(position.x,position.z),mark=diagram.marks[i];mark.setAttribute('transform','translate('+diagram.x(at.distance).toFixed(1)+' '+(diagram.rope(at.distance)+(at.lateral<0?-10:10)).toFixed(1)+')');mark.classList.toggle('full',!!c.riders?.some(Boolean));mark.style.visibility=diagram.stops.some(s=>Math.abs(diagram.x(s)-diagram.x(at.distance))<26)?'hidden':'';});
   }
   function update(now){
    if(now-lastDraw<90)return;lastDraw=now;const body=document.body.classList;if(body.contains('ui-hidden')||building())return;
@@ -213,6 +220,7 @@ window.LiftCoInterface=(()=>{
    if(glass.offsetParent!==null)drawDiagram(lift);
   }
   api.meters=({waiting,riding,capacity})=>{setText($('deskWaiting'),String(waiting));setText($('deskRiding'),String(riding));setText($('deskCapacity'),String(capacity));};
+  known.clear();
   return{view,update,compactGraphics(){document.querySelectorAll('#graphicsDialog .gfx-body > p:not([id])').forEach(p=>p.remove());face('graphicsButton','gear','Settings');$('toggleInterface').innerHTML=icon('down',16)+'<span>Hide</span>';}};
  }
  const api=Object.assign(create,{liftButton,syncLiftButton,routeButton,meters:null});return api;
