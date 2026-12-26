@@ -4,15 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lift Co. V4 - Upper Snowfields</title>
-<link rel="stylesheet" href="./src/styles/resort.css?v=3">
-<link rel="stylesheet" href="./src/styles/resort-v3.css?v=polish-20261020-1">
-<link rel="stylesheet" href="./src/styles/village-workbench.css?v=slope-polish-2">
-<link rel="stylesheet" href="./src/styles/guest-controller.css?v=4.3.7">
-<link rel="stylesheet" href="./src/styles/lift-inspector.css?v=4.3.0">
-<link rel="stylesheet" href="./src/styles/controls.css?v=6.0.0">
-<style>
-.empty-network{padding:19px 15px 16px;border:1px solid var(--line);background:#ebece1;border-top:2px solid var(--gold)}.empty-network h2{font-size:25px;margin:9px 0}.empty-network p{font:11px/1.8 sans-serif;color:#7b8472}.empty-network button{width:100%;margin-top:16px;background:var(--ink);border-color:var(--ink);color:#fff8e8}.empty-network .empty-symbol{font:24px Georgia;color:#c49b57}.map-area{margin-top:14px;display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font:10px monospace;color:#7b8472}#btnAdd:disabled{opacity:.4}.place-title #viewTitle{max-width:430px}
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=National+Park:wght@400..800&display=swap">
+<link rel="stylesheet" href="./src/styles/desk.css?v=7.0.0">
 <script type="importmap">
 { "imports": {
     "three": "./assets/vendor/three/three.module.js",
@@ -20,38 +15,47 @@
 } }
 </script>
 </head>
-<body class="compact-ui">
+<body>
 <div id="app"></div>
-<aside id="hud">
-  <header class="brand"><span class="eyebrow">UPPER SNOWFIELDS / V4</span><h1>Lift Co<span>.</span></h1></header>
-  <nav class="mode-tabs"><button id="tabResort" class="on">Manage</button><button id="btnBuild">Build lift <span>＋</span></button></nav>
+<header id="resortBar" aria-label="Resort clock">
+  <div id="stats">
+    <div><b id="stSkiers">0</b><span>skiers</span></div>
+    <div id="stAbility" class="ability-counts" aria-label="Skiers by level"><span title="Green"><i class="run-dot green"></i><b>0</b></span><span title="Blue"><i class="run-dot blue"></i><b>0</b></span><span title="Red"><i class="run-dot red"></i><b>0</b></span><span title="Black"><i class="run-dot black"></i><b>0</b></span></div>
+    <div><b id="stEntranceWaiting">0</b><span>at entrance</span></div>
+    <div><b id="stRiding">0</b><span>riding</span></div>
+    <div><b id="stServed">0</b><span>runs</span></div>
+  </div>
+  <div id="transport"><button id="btnPause" type="button" aria-label="Pause simulation"></button><button id="btnPlay" type="button" class="on" aria-label="Normal speed" title="Normal speed"></button><button id="btnFast" type="button" aria-label="Double speed" title="Double speed"></button><button id="btnAdd" type="button">Add skiers</button></div>
+</header>
+<aside id="hud" aria-label="Lift operator's desk">
+  <div class="desk-top"><div id="deskTask" class="desk-task" hidden><h2 id="buildHeading"></h2></div><div class="desk-tools"><button id="btnCam" type="button">Free camera</button><button id="btnHome" type="button">Overview</button><div class="brand"></div></div></div>
+  <div class="desk-panel">
   <section id="resortPanel">
-    <div class="section-heading"><span class="eyebrow">01 / YOUR LIFT NETWORK</span><span id="networkCount" class="mono"></span></div>
     <div id="liftStats"></div>
-    <div id="emptyResort" class="empty-network"><span class="empty-symbol">↗</span><h2>No lifts yet</h2><button id="firstLift">Build your first lift ＋</button></div>
-
-    <div class="camera-actions"><button id="btnRide">Ride lift</button><button id="btnEdit">Edit lift</button><button id="btnStation">Stations</button><button id="btnDeleteLift" aria-expanded="false" aria-controls="deleteLiftPanel">Remove lift</button></div>
-    <section id="deleteLiftPanel" class="lift-removal" hidden aria-label="Remove selected lift"><h2 id="deleteLiftTitle"></h2><div class="row"><button id="cancelDeleteLift">Keep lift</button><button id="confirmDeleteLift">Remove lift</button></div></section>
-    <button id="undoDeleteLift" hidden>Undo lift removal ↶</button><p id="liftRemovalMessage" class="small" role="status" hidden></p>
-    <section class="panel-section"><span class="eyebrow">02 / THE AFTERNOON</span><div class="row spread"><label for="tod">Light & atmosphere</label><span id="timeLabel" class="mono">Golden hour</span></div><input id="tod" type="range" min="0" max="1" step="0.001" value="0.62"><label class="check" style="display:flex;align-items:center;gap:7px;margin-top:12px"><input id="softShadows" type="checkbox">Soft shadows</label><p class="small">Shadows are off by default to keep the mountain lighter to render.</p></section>
-    <section class="panel-section"><span class="eyebrow">03 / THE LANDSCAPE</span><div class="map-area"><span>Map footprint</span><span>12.96 km²</span></div><form id="seedForm"><label for="seed">Resort slot</label><div class="row"><input id="seed" maxlength="32" aria-label="Resort slot"><button type="submit">Open slot ↗</button></div></form></section>
-    <button id="exportResort" style="width:100%;margin-top:18px">Download resort backup ↧</button>
+    <button id="btnBuild" type="button" class="build-key">Build a new lift</button>
+    <h2 id="viewTitle">Upper Snowfields</h2>
+    <div id="emptyResort" class="empty-network"><h2>No lifts yet</h2><button id="firstLift" type="button" class="build-key">Build your first lift</button></div>
+    <div class="camera-actions"><button id="btnRide" type="button">Inspect</button><button id="btnEdit" type="button">Edit line</button><button id="btnStation" type="button">Stations</button><button id="btnDeleteLift" type="button" aria-expanded="false" aria-controls="deleteLiftPanel">Delete lift</button></div>
+    <section id="deleteLiftPanel" class="lift-removal" hidden aria-label="Remove selected lift"><h2 id="deleteLiftTitle"></h2><div class="row"><button id="cancelDeleteLift" type="button">Keep lift</button><button id="confirmDeleteLift" type="button">Delete lift</button></div></section>
+    <button id="undoDeleteLift" type="button" hidden>Undo lift removal</button><p id="liftRemovalMessage" class="small" role="status" hidden></p>
+    <section class="panel-section" id="lightSection"><div class="row spread"><label for="tod">Light</label><span id="timeLabel">Golden hour</span></div><input id="tod" type="range" min="0" max="1" step="0.001" value="0.62"><label hidden><input id="softShadows" type="checkbox">Soft shadows</label></section>
+    <section class="panel-section" id="slotSection"><form id="seedForm"><label for="seed">Resort slot</label><div class="row"><input id="seed" maxlength="32" autocomplete="off"><button type="submit">Open slot</button></div></form><p class="small">Map area 12.96 km²</p></section>
+    <button id="exportResort" type="button">Download resort backup</button>
   </section>
   <section id="buildPanel" hidden>
-    <div class="section-heading"><span id="buildHeading" class="eyebrow">01 / PLAN A NEW LINE</span><button id="cancelBuild" type="button">Close</button></div>
-    <label for="liftType">Lift type</label><select id="liftType" class="lift-type" aria-label="Lift type"></select><p id="typeHelp" class="small type-help"></p><label for="lineName">Lift name</label><input id="lineName" maxlength="32" value="New gondola" autocomplete="off">
-    <div class="build-steps"><button id="placeBase"><i>A</i><span>Start station<small>Valley / base</small></span></button><button id="placeTop"><i>B</i><span>End station<small>Mountain / arrival</small></span></button><button id="placeTower"><i>＋</i><span>Add towers<small>Click along the alignment</small></span></button><button id="selectTower"><i>↕</i><span>Select & adjust<small>Choose a tower to resize</small></span></button></div>
-    <div class="panel-section"><div class="row spread"><h2 id="towerTitle">Your line</h2><span id="buildLength" class="mono"></span></div><p id="buildHelp" class="small">Place the valley station on the snow.</p>
-    <div id="towerInspector" hidden><div class="row spread"><label for="towerHeight">Height above snow</label><div class="height-input"><input id="towerHeightNumber" type="number" min="3" max="40" step="0.25"><span class="mono">m</span></div></div><input id="towerHeight" type="range" min="3" max="40" step="0.25"><span id="towerType" class="small"></span><div class="row spread"><label for="towerPosition">Along the line</label><span id="towerDistance" class="mono"></span></div><input id="towerPosition" type="range" min="0" max="100" step="0.1"><div class="row"><button id="focusTower">Focus tower</button><button id="removeTower">Remove</button></div></div>
-    <div id="builderSupports"></div></div>
-    <div class="panel-section"><div class="row spread"><label for="ropeSag">Cable sag</label><span id="ropeSagText" class="mono"></span></div><input id="ropeSag" type="range" min="0" max="1.5" step="0.05" value="0.55"><p id="buildClearance" class="small"></p><p id="buildMessage" role="status"></p><div class="row"><button id="buildUndo">Undo</button><button id="buildReset">Restart</button></div><button id="openLine" class="primary build-confirm">Build & open lift ↗</button></div>
+    <div class="cancel-row"><button id="cancelBuild" type="button">Cancel</button></div>
+    <label for="liftType">Lift type</label><select id="liftType" class="lift-type"></select><p id="typeHelp" class="small" hidden></p><label for="lineName">Lift name</label><input id="lineName" maxlength="32" value="New gondola" autocomplete="off">
+    <div class="build-steps"><button id="placeBase" type="button"><i class="lamp"></i><span class="key-face">Start station</span></button><button id="placeTop" type="button"><i class="lamp"></i><span class="key-face">End station</span></button><button id="placeTower" type="button"><i class="lamp"></i><span class="key-face">Add towers</span></button><button id="selectTower" type="button"><i class="lamp"></i><span class="key-face">Select and adjust</span></button></div>
+    <div class="line-heading"><h2 id="towerTitle">Your line</h2><span id="buildLength"></span></div><p id="buildHelp" class="small">Place the valley station on the snow.</p>
+    <div id="towerInspector" hidden><div class="row spread"><label for="towerHeight">Height above snow</label><div class="height-input"><input id="towerHeightNumber" type="number" min="3" max="40" step="0.25" aria-label="Height above snow in metres"><span>m</span></div></div><input id="towerHeight" type="range" min="3" max="40" step="0.25"><span id="towerType" class="small"></span><div class="row spread"><label for="towerPosition">Along the line</label><span id="towerDistance"></span></div><input id="towerPosition" type="range" min="0" max="100" step="0.1"><div class="row"><button id="focusTower" type="button">Focus tower</button><button id="removeTower" type="button">Delete tower</button></div></div>
+    <div id="builderSupports"></div>
+    <div class="row spread" id="sagLabel"><label for="ropeSag">Cable sag</label><span id="ropeSagText"></span></div><input id="ropeSag" type="range" min="0" max="1.5" step="0.05" value="0.55"><p id="buildClearance" class="small"></p><p id="buildMessage" role="status"></p><div class="row" id="buildHistory"><button id="buildUndo" type="button">Undo</button><button id="buildReset" type="button">Restart</button></div><button id="openLine" type="button" class="primary build-confirm">Build lift</button>
   </section>
+  </div>
 </aside>
-<button id="toggleInterface" type="button" aria-label="Hide interface" title="Hide interface" aria-expanded="true" aria-controls="hud resortBar transport hint buildProfile">‹</button>
-<header id="resortBar"><div class="place-title"><span class="eyebrow">AN UNTOUCHED MOUNTAINSIDE</span><span id="viewTitle">Upper Snowfields / V4</span></div><div id="stats"><div><b id="stSkiers">0</b><span>skiers</span><span id="stAbility" style="max-width:220px;white-space:normal">Green 0 · Blue 0 · Red 0 · Black 0</span><span id="stEntranceWaiting">0 waiting at entrance</span></div><div><b id="stRiding">0</b><span>riding</span></div><div><b id="stServed">0</b><span>runs served</span></div></div></header>
-<footer id="transport"><div class="row"><button id="btnPause" aria-label="Pause">Ⅱ</button><button id="btnPlay" class="on">1×</button><button id="btnFast">2×</button><span class="divider"></span><button id="btnAdd">＋ Skiers</button></div><div class="row"><button id="btnCam">Free camera</button><button id="btnHome">Overview ↗</button></div></footer>
-<div id="hint" hidden>WASD = fly · right-drag / Space + mouse = look · Shift = faster · drag = orbit · scroll = zoom</div>
-<section id="buildProfile" hidden><div class="row spread"><span class="eyebrow">LINE PROFILE / DRAG A DOT TO SET TOWER HEIGHT</span><span id="profileLegend" class="mono">Snow / Rope / Cabin floor</span></div><svg id="mountainProfile" viewBox="0 0 1000 180" role="img" aria-label="Terrain and editable lift profile"></svg></section>
+<button id="toggleInterface" type="button" aria-label="Hide interface" title="Hide interface" aria-expanded="true" aria-controls="hud resortBar"></button>
+<div id="hint" hidden></div>
+<section id="buildProfile" hidden aria-label="Line profile"><svg id="mountainProfile" viewBox="0 0 1000 180" role="img" aria-label="Terrain and editable lift profile"></svg><span id="profileLegend"></span></section>
 <div id="saveNotice" role="status" hidden>Resort saved.</div>
 <div id="saveAlert" role="alert" hidden><p id="saveAlertText"></p><button id="saveAlertClose" type="button">Dismiss</button></div>
 <div id="err"></div>
@@ -67,11 +71,12 @@
 <script src="./src/lifts/funitel-runtime.js?v=4.3.0"></script>
 <script src="./src/resort/terrain-surface.js?v=slope-polish-2"></script>
 <script src="./src/resort/foundations.js?v=3"></script>
-<script src="./src/resort/ui-settings.js?v=4.3.5"></script>
+<script src="./src/resort/ui-settings.js?v=7.0.0"></script>
 <script src="./src/resort/graphics.js?v=4.2.0"></script>
-<script src="./src/resort/guest-controller.js?v=4.3.8"></script>
-<script src="./src/resort/lift-inspector.js?v=4.3.0"></script>
-<script src="./src/resort/interface.js?v=6.0.0"></script>
+<script src="./src/resort/guest-controller.js?v=7.0.0"></script>
+<script src="./src/resort/lift-inspector.js?v=7.0.0"></script>
+<script src="./src/resort/icons.js?v=7.0.0"></script>
+<script src="./src/resort/interface.js?v=7.0.0"></script>
 <script src="./src/lifts/tower-mast.js?v=3"></script>
 <script src="./src/lifts/wheel-parts.js?v=4.3.0"></script>
 <script src="./src/lifts/gondola-pylons.js?v=4.3.1"></script>
@@ -95,7 +100,7 @@
 <script src="./src/builder/layout.js?v=3"></script>
 <script src="./src/lifts/station-designs.js?v=1"></script>
 <script src="./src/builder/draft-store.js?v=polish-20261020-1"></script>
-<script src="./src/builder/resort-editor.js?v=polish-20261020-1"></script>
+<script src="./src/builder/resort-editor.js?v=7.0.0"></script>
 <script src="./src/resort/save-guard.js?v=1"></script>
 <script src="./src/resort/document.js?v=4.3.4"></script>
 <script src="./src/resort/walk-curves.js?v=4.3.2"></script>
@@ -103,7 +108,7 @@
 <script src="./src/resort/station-access.js?v=6.0.0"></script>
 <script src="./src/resort/piste-access.js?v=station-access-2"></script>
 <script src="./src/resort/piste-planner.js?v=piste-auto-1"></script>
-<script src="./src/resort/piste-workbench.js?v=4.1.0"></script>
+<script src="./src/resort/piste-workbench.js?v=7.0.0"></script>
 <script src="./src/resort/piste-boundaries.js?v=4.2.1"></script>
 <script src="./src/resort/footpaths.js?v=6.0.2"></script>
 <script src="./src/resort/lift-transfer.js?v=4.3.2"></script>
@@ -114,7 +119,7 @@
 <script src="./src/resort/village-models.js?v=slope-polish-2"></script>
 <script src="./src/resort/village.js?v=village-polish-2"></script>
 <script src="./src/resort/shuttle.js?v=village-polish-2"></script>
-<script src="./src/resort/village-tools.js?v=6.0.0"></script>
+<script src="./src/resort/village-tools.js?v=7.0.0"></script>
 <script src="./src/resort/operations.js?v=4.3.0"></script>
 <script src="./assets/generated/guest-pack.js?v=5.2.0"></script>
 <script src="./src/resort/guest-model.js?v=5.2.0"></script>
@@ -124,7 +129,7 @@
 <script src="./src/resort/guest-crowd.js?v=5.1.0"></script>
 <script src="./src/resort/guest-queue.js?v=5.1.0"></script>
 <script src="./src/resort/guest-network.js?v=5.2.0"></script>
-<script src="./src/resort/resort-tools.js?v=6.0.2"></script>
+<script src="./src/resort/resort-tools.js?v=7.0.0"></script>
 <script type="module">
 import * as THREE from 'three';
 import {createShuttleModel} from './src/resort/shuttle-model.js?v=village-polish-2';
@@ -1717,7 +1722,7 @@ $('btnPlay').onclick = () => { if(construction.active||resortTools?.active)retur
 $('btnFast').onclick = () => { if(construction.active||resortTools?.active)return;speed = 2; syncSpeed(); };
 function syncSpeed() {
   if(speed>0)lastRunningSpeed=speed;
-  $('btnPause').textContent=speed===0?'▶':'Ⅱ';
+  $('btnPause').innerHTML=window.LiftCoIcons.svg('pause',18);$('btnPlay').innerHTML=window.LiftCoIcons.svg('play',18);$('btnFast').innerHTML=window.LiftCoIcons.svg('fast',18);
   $('btnPause').setAttribute('aria-label',speed===0?'Resume simulation':'Pause simulation');
   $('btnPause').setAttribute('aria-pressed',String(speed===0));
   $('btnPause').title=speed===0?'Resume simulation':'Pause simulation';
@@ -1730,7 +1735,7 @@ $('seed').value=seed;
 $('seedForm').onsubmit=e=>{e.preventDefault();const url=new URL(location.href);url.searchParams.set('seed',$('seed').value.trim()||'alpine-01');location.href=url.href;};
 let selectedLiftIndex=0, pendingDeleteId=null;
 const liftStatNodes=[];
-function refreshLiftButtons(){ $('liftStats').replaceChildren();liftStatNodes.length=0;liftStatNodes.push(...lifts.map(lift=>{const node=document.createElement('button');node.textContent=lift.def.name;node.title='Select '+lift.def.name;node.onclick=()=>selectResortLift(lift.index);$('liftStats').appendChild(node);return node;}));}
+function refreshLiftButtons(){ $('liftStats').replaceChildren();liftStatNodes.length=0;liftStatNodes.push(...lifts.map(lift=>{const node=window.LiftCoInterface.liftButton(lift);node.onclick=()=>selectResortLift(lift.index);$('liftStats').appendChild(node);return node;}));}
 refreshLiftButtons();
 $('btnRide').title='Ride the selected lift; click again to switch carriers';
 $('tod').oninput = e => {const t=parseFloat(e.target.value);applyTimeOfDay(t);$('timeLabel').textContent=t<.3?'Morning light':t<.5?'Afternoon':t<.75?'Golden hour':'After dark';};
@@ -1739,15 +1744,14 @@ $('tod').value=initialTime;$('tod').oninput({target:$('tod')});
 function selectResortLift(index){
  closeLiftRemoval();
  selectedLiftIndex=index;const lift=lifts[index],empty=!lift;
- $('emptyResort').hidden=!empty;$('btnRide').parentElement.hidden=empty;for(const id of ['btnRide','btnEdit','btnStation','btnDeleteLift','btnAdd'])$(id).disabled=empty;
- $('networkCount').textContent=lifts.length+' '+(lifts.length===1?'line':'lines');
- if(empty){$('viewTitle').textContent='Upper Snowfields / V4';return;}
- liftStatNodes.forEach((n,i)=>n.classList.toggle('selected',i===index));$('viewTitle').textContent=lift.def.name;}
+ $('emptyResort').hidden=!empty;document.body.classList.toggle('no-lifts',empty);$('btnRide').parentElement.hidden=empty;for(const id of ['btnRide','btnEdit','btnStation','btnDeleteLift','btnAdd'])$(id).disabled=empty;
+ if(empty){$('viewTitle').textContent='Upper Snowfields';return;}
+ liftStatNodes.forEach((n,i)=>{n.classList.toggle('selected',i===index);n.setAttribute('aria-pressed',String(i===index));});$('viewTitle').textContent=lift.def.name;}
 selectResortLift(Math.max(0,lifts.findIndex(l=>l.def.id===savedResort?.selectedLineId)));
 const construction=window.createResortBuilder({THREE,scene,camera,controls,renderer,app,lifts,skiers,RESORT,terrainY,rawTerrainY,prepareStationGround,createLift,liftFrame,planPoint,STATION,seed,SAVE_KEY,selectResortLift,getSelectedLift:()=>selectedLiftIndex,enterFreeCamera,
  onConstructionBegin:()=>resortTools?.constructionBegan(),onConstructionEnd:()=>resortTools?.constructionEnded(),pendingConstruction:()=>resortTools?.active,previewTerrain:def=>resortTools?.previewTerrain(def),getDefinitions:()=>resortTools?.terrainLifts||RESORT.lifts,commit:definition=>resortTools.commitLift(definition),getSimulation:()=>({speed,time:+$('tod').value,served,skierCount:skiers.length}),setSpeed:value=>{speed=value;syncSpeed();},save:data=>{if(!saveBackupsReady)throw Error('Could not create the pre-change save backup. Free browser storage and reload before saving.');localStorage.setItem(SAVE_KEY,JSON.stringify({...data,mapVersion:MAP_VERSION,softShadows:$('softShadows').checked,uiHidden:document.body.classList.contains('ui-hidden')}));navigationSavePending=true;sessionStorage.removeItem(DELETE_UNDO_KEY);},getSaved:()=>savedResort,liftTypes:window.LiftCoLiftTypes,mapLimits:{buildLimit:MAP.buildLimit,maxLineLength:MAP.maxLineLength},noticeKey:'lift-co-empty-notice',terminalGuides:true,autoPistes:false,rightDragLook:true,columnLean:true,stationSettings,
  createLayout:def=>specIsNext(def)?window.LiftCoNextRuntime.layoutFor(def,{ground:rawTerrainY,terrain:(x,z)=>worldTerrainY(x,z,def),prepare:prepareStationGround}):def.type==='solo'?window.LiftCoSoloRuntime.layoutFor(def,{frame:liftFrame,planPoint,ground:rawTerrainY,prepare:prepareStationGround}):def.type==='funitel-rocharbois'?window.LiftCoFunitelRuntime.layoutFor(def,{frame:liftFrame,planPoint,ground:rawTerrainY,prepare:prepareStationGround}):columnLiftLayout(def,true),freeCameraHint,isCameraLooking:()=>flight.looking});
-$('btnBuild').onclick=()=>construction.begin();$('firstLift').onclick=()=>construction.begin();$('btnEdit').onclick=()=>{if(lifts[selectedLiftIndex])construction.begin(lifts[selectedLiftIndex]);};$('tabResort').onclick=()=>construction.cancel();
+$('btnBuild').onclick=()=>construction.begin();$('firstLift').onclick=()=>construction.begin();$('btnEdit').onclick=()=>{if(lifts[selectedLiftIndex])construction.begin(lifts[selectedLiftIndex]);};
 // Persist line changes through the same reload path as construction so terrain,
 // clearings and guest assignments are rebuilt from the remaining network.
 function serializeLift(def){const result=window.LiftCoResort.copy(def);delete result.preview;delete result.stationGround;result.autoPiste=false;return result;}
@@ -1777,12 +1781,12 @@ $('confirmDeleteLift').onclick=()=>{
  const def=RESORT.lifts[index],remaining=RESORT.lifts.filter(d=>d.id!==pendingDeleteId);
  try{
   sessionStorage.setItem(DELETE_UNDO_KEY,JSON.stringify({lift:serializeLift(def),index}));
-  saveLiftNetwork(remaining.map(serializeLift),remaining[Math.min(index,remaining.length-1)]?.id||null,def.name+' removed. You can undo this in Your resort.');
+  saveLiftNetwork(remaining.map(serializeLift),remaining[Math.min(index,remaining.length-1)]?.id||null,def.name+' removed. You can restore it from the Lifts desk.');
  }catch{showRemovalError();}
 };
 const removedLift=readRemovedLift();
 $('undoDeleteLift').hidden=!removedLift;
-if(removedLift)$('undoDeleteLift').textContent='Restore '+removedLift.lift.name+' ↶';
+if(removedLift)$('undoDeleteLift').textContent='Restore '+removedLift.lift.name;
 $('undoDeleteLift').onclick=()=>{
  const record=readRemovedLift();if(!record)return;
  const definitions=RESORT.lifts.map(serializeLift);
@@ -1797,7 +1801,7 @@ if(Number.isFinite(savedResort?.speed)){speed=savedResort.speed;syncSpeed();}
 // Scenery view keeps a reversible pause control and gives the canvas the whole window.
 $('toggleInterface').onclick=()=>{
  const hidden=document.body.classList.toggle('ui-hidden');
- $('toggleInterface').textContent=hidden?'›':'‹';
+ $('toggleInterface').innerHTML=window.LiftCoIcons.svg(hidden?'up':'down',16)+'<span>'+(hidden?'Show desk':'Hide')+'</span>';
  $('toggleInterface').setAttribute('aria-expanded',String(!hidden));
  $('toggleInterface').setAttribute('aria-label',hidden?'Show interface':'Hide interface');
  $('toggleInterface').title=hidden?'Show interface':'Hide interface';
@@ -1832,7 +1836,7 @@ function askAboutHeldSave(){
  actions.push({label:'Start a new resort',run(close){if(!secured())return full;saveHeld=null;saveBackupsReady=true;close();showNotice('New resort started. Your old save is kept.');}});
  guard.ask({title:saveHeld==='newer'?'This resort needs a newer version of the game':'This resort could not be opened',text:(saveHeld==='newer'?'It was saved by a newer version of Lift Co.':'The save is damaged.')+' Nothing has been overwritten. '+(good?(good.older?'An older copy, made before version 4, has ':'The last good copy has ')+guard.summary(good.save)+'.':'There is no earlier copy in this browser. If you downloaded a backup, start a new resort and load it from the Resort tab.'),actions});
 }
-const loadBackup=document.createElement('button'),backupFile=document.createElement('input');loadBackup.id='importResort';loadBackup.type='button';loadBackup.textContent='Load resort backup ↥';loadBackup.style.cssText='width:100%;margin-top:8px';backupFile.type='file';backupFile.id='resortBackupFile';backupFile.accept='.json,application/json';backupFile.hidden=true;
+const loadBackup=document.createElement('button'),backupFile=document.createElement('input');loadBackup.id='importResort';loadBackup.type='button';loadBackup.textContent='Load resort backup';backupFile.type='file';backupFile.id='resortBackupFile';backupFile.accept='.json,application/json';backupFile.hidden=true;
 $('exportResort').after(loadBackup,backupFile);loadBackup.onclick=()=>{if(construction.active||resortTools?.active){showNotice('Finish or cancel your construction first.');return;}backupFile.click();};
 backupFile.onchange=async e=>{
  const file=e.target.files[0],guard=window.LiftCoSaveGuard;if(!file)return;
@@ -1851,7 +1855,7 @@ $('exportResort').onclick=()=>{const legacy={};for(const key of Object.keys(loca
 if(savedResort?.uiHidden)requestAnimationFrame(()=>$('toggleInterface').click());
 
 resortTools=window.LiftCoResortTools({THREE,createShuttleModel,forestPrototypes,forestPlacements,rockClearings,scene,camera,controls,renderer,doc:resortDocument,RESORT,lifts,cabins,skiers,routes,terrainService,terrainChunks,terrainY,stationTerrainY:(x,z,key)=>terrainY(x,z,null,key),rawTerrainY,prepareStationGround,createLift,liftFrame,planPoint,stationSettings,history:resortHistory,construction,getSpeed:()=>speed,setSpeed:v=>{speed=v;syncSpeed();},persist:persistResort,select:selectResortLift,selected:()=>selectedLiftIndex,refreshLiftButtons,enterFreeCamera,lightFixtures:towerLightFixtures,walkTo,skierSurfaceY,cabinInterior,updateSkierEquipment,routePoint,makeSkier,leaveSkiTracks,servedRun:()=>served++,canSave:()=>saveBackupsReady,saveDocument:proposal=>{if(!saveBackupsReady)throw Error('Browser save backup unavailable.');localStorage.setItem(SAVE_KEY,JSON.stringify({...resortSnapshot(),...proposal,lifts:proposal.lifts.map(serializeLift)}));},nextTicket:()=>nextTicket++,notice:text=>showNotice(text,5500)});
-const resortInterface=window.LiftCoInterface({stopFlight});
+const resortInterface=window.LiftCoInterface({stopFlight,lifts,skiers,height:terrainY,selected:()=>selectedLiftIndex});
 if(unloadedNotice)showSaveAlert(unloadedNotice);
 else if(!saveBackupsReady&&!saveHeld)showSaveAlert('Saving is off, because the browser has no room for a safety copy. Download a resort backup now, then free some browser storage and reload.');
 if(saveHeld)askAboutHeldSave();
@@ -1928,15 +1932,16 @@ function animate() {
   scene.fog.near=Math.max(900,viewDistance*1.15);
   scene.fog.far=Math.max(5500,viewDistance*3.8);
   // Human-rate readouts avoid invalidating layout every frame.
+  resortInterface.update(performance.now());
   if(performance.now()-lastHud>250){lastHud=performance.now();
   document.getElementById('stSkiers').textContent = skiers.length;
   const abilityCounts=[0,0,0,0];let entranceWaiting=0;
   for(const s of skiers){if(Number.isInteger(s.ability)&&s.ability>=0&&s.ability<4)abilityCounts[s.ability]++;if(s.state==='networkIdle'&&!s.plan?.length&&!s.edge&&s.networkNode===resortTools.network.entrance)entranceWaiting++;}
-  document.getElementById('stAbility').textContent=['Green','Blue','Red','Black'].map((name,i)=>name+' '+abilityCounts[i]).join(' · ');
-  document.getElementById('stEntranceWaiting').textContent=entranceWaiting+' waiting at entrance';
+  document.querySelectorAll('#stAbility b').forEach((node,i)=>node.textContent=abilityCounts[i]);
+  document.getElementById('stEntranceWaiting').textContent=entranceWaiting;
   document.getElementById('stRiding').textContent = riding;
   document.getElementById('stServed').textContent = served;
-  lifts.forEach((lift,i)=>{liftStatNodes[i].textContent=lift.def.name;});
+  lifts.forEach((lift,i)=>window.LiftCoInterface.syncLiftButton(liftStatNodes[i],lift));
   }
   skyDome.position.copy(camera.position);
   updateTowerFloodlights();

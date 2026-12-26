@@ -111,7 +111,7 @@ Lift-Co/
 - **Approved detachable station housing:** [src/lifts/detachable-station.js](src/lifts/detachable-station.js), shared by the game and housing study.
 - **Station models:** [src/lifts/classic-station.js](src/lifts/classic-station.js) and [src/lifts/station-guides.js](src/lifts/station-guides.js).
 - **Scale-study lift model:** [src/lifts/gondola.js](src/lifts/gondola.js). The root resort pages currently retain their own inline lift factory.
-- **Resort UI:** [src/styles/resort.css](src/styles/resort.css).
+- **Resort UI:** the [operator's desk](docs/operator-desk.md): [src/styles/desk.css](src/styles/desk.css) and [src/resort/interface.js](src/resort/interface.js). `resort.css` still styles `index.html`.
 - **Reference pictures:** [assets/references/](assets/references/).
 
 More detail: [lift construction](docs/lift-builder.md), [lift scale](docs/lift-scale.md), [asset sources](docs/asset-sources.md), [buildable lift types](docs/lift-types.md).
