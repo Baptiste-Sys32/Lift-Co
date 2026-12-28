@@ -1,143 +1,140 @@
-# Lift Co. - V4
+# Lift Co.
 
-A cozy Three.js ski-resort prototype. Serve the folder over local HTTP (e.g. `python3 -m http.server`) and open the pages from there; they do not load via `file://`. There is no build step. The Three.js CDN needs an internet connection.
+A ski resort game that runs in the browser, built around the lifts.
 
-Local village milestone: [construction, shuttle and resident specification](docs/village-shuttle.md).
-Start building from the dedicated **Village** tab. See the [placement guide](docs/village-workbench.md).
-The original resort (`index.html`) remains unchanged.
+![A resort at golden hour, with a chairlift and a gondola climbing between groomed pistes](docs/images/resort.jpg)
 
-Footpaths now use **packed snow** by default. Select a path and choose **Timber** under **Path surface** for a wooden walkway. Existing paths update on reload. [Design and implementation notes](docs/footpath-studies.md).
+You start with an empty 3.6 × 3.6 km mountain. You choose a lift, place its stations and towers, and open the line. Then you cut pistes below it and build a village at the bottom. Skiers leave home, queue, ride up, ski down and go back.
 
-Use **Pistes > Connect lifts** to preview an explicit walking transfer between two lift stations. Overlapping pistes share their outer boundary posts. See [station access](docs/station-access.md) and [automatic pistes](docs/automatic-pistes.md).
+Lift Co. is a personal project by [Baptiste](https://github.com/Baptiste-Sys32). The current version is V4, and it is still in development.
 
-Click a cabin, chair or station to open **Lift inspection**, or use **Inspect lift**. Follow, Passenger, Platform and Cable cameras share a compact live panel. Older cabin interiors and station wheels have been improved. [Details and verification](docs/lift-inspection.md).
+## Play
 
-## Start here
-
-| Page | Purpose |
-| --- | --- |
-| [Footpath studies](designs/footpaths.html) | Three walking-path designs on snow: packed snow, alpine gravel and timber. Compare with walkers and evening light. |
-| [Bus coachworks](designs/bus-showroom.html) | Five detailed bus designs, including articulated and double-articulated models. Bend, doors, interiors, winter kits and a same-scale fleet comparison. |
-| [Station variants workshop](designs/station-variants.html) | Four approved station directions under refinement: Fixed B, Gondola B, Tramway B and Funitel C. Detachable chairs unselected. Closed building shells, supported machinery, animated arrivals and cutaways. [Research notes](docs/station-variants.md). |
-| [empty-map.html](empty-map.html) | Current game: Upper Snowfields V4, 3.6 km terrain, thirteen buildable lift choices, scenery, construction/removal, flight controls and a hideable UI. No prebuilt lifts. |
-| [index.html](index.html) | Original working resort with Summit Express, skiers and the construction UI. |
-
-The [V4 checkpoint](docs/v4-checkpoint.md) fixes construction gestures, route connections, operation-save failures and resource cleanup. Save documents remain version 3.
-
-The [V3 checkpoint](docs/v3-checkpoint.md) adds graphics presets, focused workspaces, smoother station earthworks and grounded, height-scaled pylon foundations. V1/V2 worlds migrate to V3 after an automatic backup.
-
-These two pages stay at the project root to preserve their browser addresses. Upper Snowfields uses its own browser saves, scoped by resort slot. Earlier empty-map saves remain intact. See [V1 backup and release notes](docs/v1-upper-snowfields.md).
-
-The pre-funitel game sources are preserved in `archive/releases/pre-funitel-integration-20261016/`. The earlier pre-change build is in `archive/releases/pre-solo-hold-20261016/`. See [the October 16 update](docs/2026-10-16-lift-details.md) for save backups and the next cabin studies.
-
-## Approved lift designs
-
-The four approved B designs are now buildable in the game: **Arcabulle** (6-seat detachable bubble chair), **Alps-inspired double** (2-seat fixed-grip), **Panoramabahn** (4-seat bubble chair with its own angle structure) and **Princesse / Palace8** (8-seat gondola with its own passenger mid-station). The special layouts appear as dedicated dropdown choices. Place the two end stations, then drag the automatically placed middle ring to set the bend. Their [inspection pages and reference notes](docs/chairlift-expansion-studies.md) remain available. [Construction, operations and connections](docs/build-operate.md) describe the playable integration.
-
-| Study | Selected models |
-| --- | --- |
-| [Coblence 3S](designs/3s-coblence.html) | CWA Zeta: **three cabin + three tower proposals**. |
-| [Campitello 3S](designs/3s-campitello.html) | CWA Atria: **three cabin + three tower proposals**. |
-| [Alpin Express 3S](designs/3s-alpin-express.html) | Gangloff / Von Roll: **three cabin + three tower proposals**. |
-| [Rocharbois funitel](designs/funitel-rocharbois.html) | **Integrated in the game**: cabin A / Sotelem, Yumbo towers, timber return and drive terminal, moving-load cables and three independently supported cabin sections. [Notes](docs/funitel-rocharbois.md). |
-| [Chairlifts](designs/chairlifts.html) | **Classic** - four seats; **Ridge** - six seats. |
-| [Téléphériques](designs/telepheriques.html) | **Heritage** - compact; **Glacier** - panoramic. |
-| [Single-arm téléphérique](designs/single-arm.html) | **Solo** - the longer 4.5 m version. |
-
-Design studies include model inspection and animation previews. The [three new 3S studies](docs/3s-studies.md) are separate proposals awaiting selection; use their **Cabins / Towers** buttons to inspect each group. **Buildable families: fixed-grip and detachable chairlifts; six detachable monocable gondola choices; the 12-person reversible aerial tramway (Solo); and the 75-person reversible funitel. All thirteen are buildable in `empty-map.html`.** Classic uses its approved compact terminal and constant fixed-grip speed; its [original station study](experiments/classic-chairlift.html) remains available. Heritage and Glacier remain design studies. Solo is buildable with its timber halls, inclined valley dock, flat or inclined upper dock, Heavy Portal pylons and twin haul circuits. Its arrival requires an open downhill approach; small station cuts are automatic. Circulating lifts have station cable-entry guides, yielding hold-down wheels and pylon floodlights. Solo retains its fixed carrying-rope saddles and recessed traction guides. New lines no longer generate ski slopes automatically. Chairlifts and gondolas support fixed-foot column tilt, closely placed towers on shared foundations, an adjustable grouping distance and gold highlighting for the selected tower.
-
-## Megève gondola cabin studies
-
-Selected cabins: Arbois A, Jaillet C / Full shoulder, and Princesse A/C. The studies include comparison and single-model views, opening controls, colour controls and enlarged supplied reference photos.
-
-| Reference | Page | Variants |
-| --- | --- | --- |
-| Mont d’Arbois | [Cabin 1](designs/gondola-mont-arbois.html) | **A Lantern - selected**, reversed hanger, door ski pockets |
-| Jaillet | [Cabin 2](designs/gondola-jaillet.html) | **C Full shoulder - selected**, compact front/rear grilles |
-| Princesse | [Cabin 3](designs/gondola-princesse.html) | **A Panorama + C Touring - selected**, reversed hangers |
-
-Jaillet V4 has a round footprint, a smaller base, fuller sides and curved shoulders that close over the roof. Shell and glazing share the same egg-shaped profile. The newest station photo and POMA patent drawing are included in the reference gallery. Its complete end shells slide around the fixed interior. Use **Slide the shell open** to inspect the proposal. The four selected cabins are now additional build options; the original Alpine cabin remains available as Classic. See [integration notes](docs/gondola-integration.md). [Reference and implementation notes](docs/gondola-megeve-studies.md).
-
-## Experiments
-
-**Selected map: Upper Snowfields V1**, based on Twin Summit Pass. It is now the main game terrain; earlier map studies remain available below.
-
-| Page | Purpose |
-| --- | --- |
-| [Twin Summit upper terrain](experiments/twin-summit-options.html) | Four alternatives based on the selected Twin Summit Pass: summit terraces, high bowls, ridge balconies and broader upper snowfields. |
-| [Four mountain maps](experiments/mountain-maps.html) | Four larger 3.6 km terrain designs with station shelves, sparse trees and a laptop rendering preset. |
-| [Solo complete line](experiments/solo-line.html) | Two reversible Solo cabins, enclosed timber halls around inclined docks (upper station over a cliff), supported spans and Heavy Portal pylons; 10.25 m/s cruise, 7 m/s pylon passage. |
-| [Solo playground](experiments/solo-playground.html) | Adjustable Solo line with enclosed timber stations, boxed carriage wheels and low pylon guides. Pylon positions/heights, station floors, terrain cases, journey scrubbing, valley drive and summit tension cutaways. Independent of resort saves. |
-| [Solo tower & arrival studies](experiments/solo-structures.html) | Three lattice/support tower interpretations and a bare inclined arrival cage with Solo passage animation. |
-| [Station housing study](experiments/station-shell.html) | Reference-based rounded upper housing, glazing, roof and cable receptors over the existing foundation. |
-| [Classic fixed-grip study](experiments/classic-chairlift.html) | Compact reference-style terminal and four-seat chairs moving at one constant speed. |
-| [Grouped tower foundations](experiments/grouped-towers.html) | Adjust close tower positions, grouping distance, individual heights and column lean; one shared foundation per group on flat ground, a crest or a side slope. |
-| [Lift builder](experiments/lift-builder.html) | Flat-ground station/tower placement and height controls. |
-| [Terrain studies](experiments/terrain.html) | Landscape shape comparisons. |
-| [Lift scale study](experiments/lift-scale.html) | Gondolas and stations on a cropped Alpine heightmap. |
-
-## Folder guide
-
-```text
-Lift-Co/
-├── README.md                  Project navigation - this file
-├── index.html                 Original resort
-├── empty-map.html             Large blank map / construction
-├── designs/                   Approved lift design pages
-├── experiments/               Terrain, placement and scale prototypes
-├── src/
-│   ├── builder/               Layout model, workshop view, resort editor
-│   ├── lifts/                 Reusable gondola/station model
-│   ├── resort/                World data, terrain, routing, operations UI and graphics
-│   └── styles/                Shared resort UI stylesheet
-├── assets/
-│   ├── data/                  Full/cropped elevation data and source metadata
-│   ├── generated/             Browser-ready tree geometry bundle
-│   ├── models/                Original tree GLB
-│   └── references/            Chairlift and téléphérique reference images
-├── docs/                      Construction guide, scale notes, asset sources
-├── tools/                     Python asset generators
-└── archive/backups/           Historical snapshots
-```
-
-## Working on the project
-
-- **Map / simulation:** edit the relevant root HTML page. These still contain their terrain and simulation code inline.
-- **Construction rules:** [src/builder/layout.js](src/builder/layout.js) handles the cable profile; [src/builder/resort-editor.js](src/builder/resort-editor.js) handles placement in the resort.
-- **Flat workshop geometry:** [src/builder/view.js](src/builder/view.js).
-- **Buildable lift catalog / carrier models:** [src/lifts/catalog.js](src/lifts/catalog.js), [src/lifts/ridge-chair.js](src/lifts/ridge-chair.js) and [src/lifts/classic-chair.js](src/lifts/classic-chair.js).
-- **Solo reversible lift:** [src/lifts/solo-runtime.js](src/lifts/solo-runtime.js), [solo.js](src/lifts/solo.js), [solo-structures.js](src/lifts/solo-structures.js) and [solo-machinery.js](src/lifts/solo-machinery.js). [Machinery reference and model notes](docs/solo-machinery.md).
-- **V1 mountain:** [src/terrain/twin-summit-variants.js](src/terrain/twin-summit-variants.js), layered on the approved Twin Summit Pass.
-- **Approved detachable station housing:** [src/lifts/detachable-station.js](src/lifts/detachable-station.js), shared by the game and housing study.
-- **Station models:** [src/lifts/classic-station.js](src/lifts/classic-station.js) and [src/lifts/station-guides.js](src/lifts/station-guides.js).
-- **Scale-study lift model:** [src/lifts/gondola.js](src/lifts/gondola.js). The root resort pages currently retain their own inline lift factory.
-- **Resort UI:** [src/styles/resort.css](src/styles/resort.css).
-- **Reference pictures:** [assets/references/](assets/references/).
-
-More detail: [lift construction](docs/lift-builder.md), [lift scale](docs/lift-scale.md), [asset sources](docs/asset-sources.md), [buildable lift types](docs/lift-types.md).
-
-## Asset generators
-
-Run these from the project root when intentionally rebuilding assets. Python dependencies include NumPy, and Pillow for terrain generation.
+You need Python, or any other local web server. There is nothing to build or install.
 
 ```sh
-python3 tools/build-tree-assets.py
-python3 tools/build-terrain-data.py
-python3 tools/build-lift-test-data.py
+git clone https://github.com/Baptiste-Sys32/Lift-Co.git
+cd Lift-Co
+python3 -m http.server
 ```
 
-Tree generation reads `assets/models/snowy-trees.glb` and writes `assets/generated/tree-pack.js`. Terrain generation writes the full heightmap and metadata to `assets/data/`; it downloads source tiles if uncached. The lift-scale generator crops that local full heightmap into `assets/data/lift-scale-heightmap.js`.
+Then open <http://localhost:8000/empty-map.html>. Opening the file directly will not work.
 
-Historical `.bak` files are kept in `archive/backups/` as original snapshots. Their embedded paths describe their original layout; restore and adapt them before using them as pages.
+**Your first lift**
 
-Automatic piste construction in the local sandbox: [piste atelier](docs/automatic-pistes.md).
+1. Press **Build lift** and pick a lift type.
+2. Click the snow for the start station, then higher up for the end station.
+3. Click along the line to add towers. Drag the dots in the line profile to set their heights.
+4. Press **Build & open lift**.
+5. Open **Pistes**, choose **Create a piste**, and link the top station to the bottom one.
 
-Next: [V5 guest activity implementation plan](docs/v5-implementation-plan.md).
+## The lifts
 
-[Settings and interface scale](docs/interface-settings.md): Interface and Graphics categories with browser-local UI sizing.
+There are thirteen lifts to build. Most are modelled on real installations, worked out from photos and technical reports.
 
-Guest movement uses articulated walking steps, skate pushes and braking poses. See [guest animation](docs/guest-animation.md) for behavior and verification limits.
+| Lift | Carries | Line speed | Modelled on |
+| --- | --- | --- | --- |
+| **Chairlifts** | | | |
+| Fixed-grip chair | 2 | 1.8 m/s | Alps n°5, Ansaku. The real one is detachable; the game's is slow on purpose. |
+| Fixed-grip chair | 4 | 1.8 m/s | |
+| Detachable chair | 6 | 6 m/s | |
+| Detachable bubble chair | 6 | 5 m/s | Arcabulle (Poma, 2006) |
+| Detachable bubble chair with an angle station | 4 | 5 m/s | Panoramabahn (Leitner, 2004) |
+| **Gondolas** | | | |
+| Sliding-door cabin | 4 | 7.8 m/s | |
+| Faceted cabin | 4 | 7.8 m/s | Mont d'Arbois, Megève |
+| Clamshell cabin | 4 | 7.8 m/s | Jaillet, Megève |
+| Panoramic cabin | 4 | 7.8 m/s | Princesse, Megève |
+| Tall cabin | 4 | 7.8 m/s | Princesse, Megève |
+| Palace8 cabin with a passenger mid-station | 8 | 6 m/s | Princesse, Megève (Poma, 2002) |
+| **Tramway and funitel** | | | |
+| Reversible aerial tramway | 12 per cabin | 10.25 m/s | Machinery from the Rochebrune téléphérique |
+| Reversible funitel, three-section cabin | 75 per cabin | 5 m/s | Rocharbois (Poma, 1985) |
 
-Click a guest in the local sandbox to explore on foot or skis, board a lift directly, or join its queue. See [guest possession](docs/guest-possession.md) for controls and current limits.
+| | |
+| --- | --- |
+| ![White six-seat bubble chairs on the line](docs/images/arcabulle-chairlift.jpg) | ![Rounded four-person cabins leaving a red station](docs/images/jaillet-gondola.jpg) |
+| Arcabulle bubble chairlift | Jaillet gondola |
+| ![Three-section funitel cabin hanging from paired ropes near a tower](docs/images/rocharbois-funitel.jpg) | ![Red tramway cabin passing a lattice tower](docs/images/solo-tramway.jpg) |
+| Rocharbois funitel | Reversible tramway |
 
-Local station flow now has automatic queue/exit lanes and barriers, with corrected Solo passenger entrances, exits and machinery separation. See [station flow](docs/station-flow.md).
+The working parts are modelled too:
+
+- **Grips and stations.** Detachable carriers leave the cable and crawl through the station while guests board. Fixed-grip chairs keep one speed all the way round.
+- **Cables.** Ropes sag between towers. On the funitel, the rope dips under each cabin as it passes.
+- **Sway.** Chairs swing forward when they brake and trail when they speed up. The tramway cabins swing on their hangers.
+- **Wheels.** Sheaves turn with the rope, and hold-down wheels lift as a grip passes under them.
+- **Special layouts.** The angle station bends a chairlift mid-line. The tramway can arrive in a flat upper hall, but only over a real cliff.
+
+You can set each line's speed. On circulating lifts you can also change the number of carriers. Close a lift to stop new boarding, or stop the line completely.
+
+## The rest of the resort
+
+- **Pistes.** Pick two ends and a colour: green, blue, red or black. The game finds a route that fits the slope and grooms the snow. You can pull the route through points of your choice, and add trees or rocks along it.
+- **Terrain.** Raise, lower, smooth or flatten the snow by hand.
+- **Skiers.** Each guest has an ability and a skiing style. They only set out when there is a run they can ski and a way back. Until you build homes, they arrive at a lift station you choose as the entrance. Up to 120 are on the mountain at once.
+- **Village.** Build chalets (6 beds), apartments (24) and lodges (48). Link them to the lifts with footpaths, or with a road and a 24-seat shuttle bus.
+- **Lift inspection.** Click a cabin, chair or station to follow it, ride as a passenger, stand on the platform or look along the cable.
+- **Play as a guest.** Click a guest to take over. Walk, ski, join a queue or choose your own seat, in first or third person.
+- **Time of day and graphics.** Change the light, shadows, snowfall, tree density and interface size.
+
+## Controls
+
+| Action | Input |
+| --- | --- |
+| Move | W A S D, with Shift to go faster |
+| Look around | Right-drag, or hold Space and move the mouse |
+| Orbit | Drag |
+| Zoom | Scroll or pinch |
+| Place or select | Click |
+| Rotate a building | Q / E |
+| Confirm a village or piste edit | Enter |
+| Undo / redo | Ctrl/Cmd + Z / Ctrl/Cmd + Shift + Z |
+
+As a guest: W A S D to move, Shift to sprint, Space to brake, E to board, V to change camera, Esc to leave.
+
+## Saves
+
+The resort saves in your browser, tied to the address you play from. If you change browser or port, you will not see the same resort. Use **Resort > Download resort backup** to keep a copy.
+
+## Design workshop
+
+Lifts and vehicles get their own viewer page, where you can turn them around, open the doors and compare versions. Start the server as above to open them. Most of these pages load Three.js from the internet.
+
+| Subject | Pages |
+| --- | --- |
+| Chairlifts | [First two chairs](designs/chairlifts.html), [Arcabulle](designs/chair-arcabulle.html), [Alps n°5](designs/chair-alps5.html), [Panoramabahn](designs/chair-panoramabahn.html) |
+| Gondolas | [Mont d'Arbois](designs/gondola-mont-arbois.html), [Jaillet](designs/gondola-jaillet.html), [Princesse](designs/gondola-princesse.html), [Princesse Palace8](designs/gondola-princesse8.html) |
+| Funitel and tramways | [Rocharbois](designs/funitel-rocharbois.html), [Solo tramway](designs/single-arm.html), [Heritage and Glacier](designs/telepheriques.html) |
+| 3S gondolas | [Coblence](designs/3s-coblence.html), [Campitello](designs/3s-campitello.html), [Alpin Express](designs/3s-alpin-express.html) |
+| Stations | [Station variants](designs/station-variants.html) |
+| Vehicles | [Buses](designs/bus-showroom.html), [cars and snow machines](designs/vehicles.html) |
+
+The 3S gondolas, Heritage and Glacier are studies. You cannot build them in the game yet.
+
+[`experiments/`](experiments/) holds earlier tests, such as the [Solo tramway line](experiments/solo-line.html) and the [mountain maps](experiments/mountain-maps.html) the current terrain came from. [`index.html`](index.html) is the original resort, from before the empty map.
+
+## Code
+
+The game is plain JavaScript and [Three.js](https://threejs.org), with no framework and no build step.
+
+| Path | Contents |
+| --- | --- |
+| [`empty-map.html`](empty-map.html) | The game page, including the terrain and the main loop |
+| [`src/lifts/`](src/lifts/) | Lift models, machinery and motion. [`catalog.js`](src/lifts/catalog.js) lists every buildable lift. |
+| [`src/builder/`](src/builder/) | Lift placement, towers and cable profile |
+| [`src/resort/`](src/resort/) | Skiers, pistes, paths, village, saves and interface |
+| [`src/terrain/`](src/terrain/) | The mountain |
+| [`src/vehicles/`](src/vehicles/) | Bus, car and snow machine models |
+| [`docs/`](docs/) | Design and build notes |
+| [`tools/`](tools/) | Scripts that generate the terrain and tree data |
+
+Good places to start in the notes: [lift types](docs/lift-types.md), [building and operating](docs/build-operate.md), [pistes](docs/automatic-pistes.md), [village](docs/village-workbench.md).
+
+## Credits
+
+- Lift reports and many of the reference photos: [Remontées-Mécaniques.net](https://www.remontees-mecaniques.net) and its photographers. The photos in [`assets/references/`](assets/references/) belong to their authors. Where recorded, credits are in the `sources.json` files next to them.
+- Elevation data: [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/), around Courchevel ([attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)). It adds natural detail to a mountain that is otherwise invented.
+- [Three.js](https://threejs.org) (MIT) and the [Barlow](https://github.com/jpt/barlow) typeface (SIL Open Font License).
+
+The lift models are interpretations drawn from photos. They are not manufacturer drawings.
