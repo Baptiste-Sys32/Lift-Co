@@ -2,6 +2,8 @@
 
 A ski resort game that runs in the browser, built around the lifts.
 
+![A resort at golden hour, with a chairlift and a gondola climbing between groomed pistes](docs/images/resort.jpg)
+
 You start with an empty 3.6 × 3.6 km mountain. You choose a lift, place its stations and towers, and open the line. Then you cut pistes below it and build a village at the bottom. Skiers leave home, queue, ride up, ski down and go back.
 
 Lift Co. is a personal project by [Baptiste](https://github.com/Baptiste-Sys32). The current version is V4, and it is still in development.
@@ -48,6 +50,13 @@ There are thirteen lifts to build. Most are modelled on real installations, work
 | **Tramway and funitel** | | | |
 | Reversible aerial tramway | 12 per cabin | 10.25 m/s | Machinery from the Rochebrune téléphérique |
 | Reversible funitel, three-section cabin | 75 per cabin | 5 m/s | Rocharbois (Poma, 1985) |
+
+| | |
+| --- | --- |
+| ![White six-seat bubble chairs on the line](docs/images/arcabulle-chairlift.jpg) | ![Rounded four-person cabins leaving a red station](docs/images/jaillet-gondola.jpg) |
+| Arcabulle bubble chairlift | Jaillet gondola |
+| ![Three-section funitel cabin hanging from paired ropes near a tower](docs/images/rocharbois-funitel.jpg) | ![Red tramway cabin passing a lattice tower](docs/images/solo-tramway.jpg) |
+| Rocharbois funitel | Reversible tramway |
 
 The working parts are modelled too:
 
