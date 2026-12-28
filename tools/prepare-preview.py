@@ -20,7 +20,11 @@ if output.exists():
 output.mkdir(parents=True)
 blocked=re.compile(r'(?:^\.|secret|token|credential|auth\.json|\.pem$|\.key$|\.keystore$)',re.I)
 allowed={'.html','.js','.css','.json','.jpg','.jpeg','.png','.webp','.svg','.glb','.bin','.ttf','.woff2','.pdf','.md','.txt'}
-paths=[project/'load-resort.html',project/'empty-map.html',project/'index.html',project/'designs/station-variants.html',project/'designs/footpaths.html',project/'docs/station-variants.md',project/'docs/footpath-studies.md']
+paths=[project/'empty-map.html',project/'index.html',project/'designs/station-variants.html',project/'docs/station-variants.md']
+# These pages are not in the repository. Include them only where they exist.
+for optional in ['load-resort.html','designs/footpaths.html','docs/footpath-studies.md']:
+    if (project/optional).is_file():
+        paths.append(project/optional)
 for folder in ['src','assets']:
     paths.extend(p for p in (project/folder).rglob('*') if p.is_file())
 for source in paths:
